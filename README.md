@@ -413,6 +413,8 @@ python -m labscribe eval --dataset data/eval/heldout.jsonl --no-report
 
 - Markdown：[`docs/architecture.md`](docs/architecture.md)
 - HTML：[`docs/architecture.html`](docs/architecture.html)（暗色主题 + 代码高亮，直接双击打开即可）
+- 设计提议：[`docs/sop-graph.md`](docs/sop-graph.md)（SOP 从线性列表改为条件图的设计，尚未实现）
+- 标定实验：[`docs/occlusion-calibration.md`](docs/occlusion-calibration.md)（0.30 遮挡阈值的实测曲线、失败模式与局限）
 
 内容包括：术语速查、贯穿全文的类比、五层架构逐层拆解与核心代码、读数 7.2 的真实运行旅程（含原始帧）、
 异常链路、**数据集与评测（训练集/验证集/测试集概念、划分纪律、留出集结果、数据泄漏说明）**、
@@ -447,10 +449,23 @@ vision:
 ```
 
 * **YOLO11**：`ultralytics` 加载权重；`vision.class_map` 将模型类别映射为 `actor` / `instrument`，
-  未映射类别被忽略；仪器检测框按 `display_roi` 比例裁剪出数字显示区；
-* **ByteTrack**：通过 `supervision.ByteTrack` 适配，保持稳定 `track_id`；
-* **PaddleOCR**：懒加载，对显示区裁剪图做识别，正则提取数值；
+  未映射类别被忽略；仪器检测框按 `display_roi` 比例裁剪出数字显示区（`display_roi_by_class` 可按类覆盖）；
+  `vision.detector_imgsz` 控制推理分辨率（4K 原生推理约 400ms/帧，960 约 70ms/帧，框会缩放回原图）；
+* **ByteTrack**：通过 `supervision.ByteTrack` 适配，保持稳定 `track_id`。
+  **`supervision` 必须锁 `0.25.1`**，0.26 起移除了 `ByteTrack` 类，会用 `AttributeError` 直接崩；
+  激活阈值默认取 `min(0.25, min_detection)`——`supervision` 自己的默认值 0.25 会让低分仪器框
+  （例如 COCO 代理类只有 0.2 分）一个都进不了跟踪；检测器元数据（`raw_label`、
+  按类 `display_roi_ratio`）会随 track 传下去，ROI 按跟踪框重算，`display_roi_by_class` 才真正生效；
+  跟踪器当帧匹配不上的框不再被静默丢弃，会沿用上一帧的 track id，避免 `object_id` 抖动；
+* **OCR 三选一**：`template`（离线，默认）/ `paddle`（本地）/ `glm`（智谱 GLM-OCR，HTTP，无需本地模型）；
+  `paddle` 同时兼容 PaddleOCR 2.x / 3.x（3.x 在 Windows 上 oneDNN 会崩，已默认 `enable_mkldnn=False`）；
+  显示区裁剪图会放大后再识别，但 `vision.ocr_paddle.max_side`（默认 960）封顶——
+  推理耗时约随长边平方增长，4K 相机 ~2200px 的 ROI 单帧要 58 秒，440px 约 4 秒；
+  `vision.confidence.min_ocr` 现在是真正生效的门限，低于它的读数不会进入稳定器；
+  `glm` 的缓存除了像素变化还有 `max_cache_age_s` 上限，避免真实视频上把旧读数一直沿用；
 * 任一重依赖缺失时 `auto` 模式自动回退到离线后端并记录 warning，服务不会挂；
+  `auto` 只有在权重文件确实存在时才会切到 YOLO，`ocr: auto` 也只在非合成源时才切 Paddle，
+  避免装了依赖就把确定性的合成 Demo / 评测顶掉；
 * 真实场景建议：仪器显示区标定（`display_roi` 可按 object_id 配置）、镜头固定、显示区补光；
   多人场景可扩展 `actor` 与仪器的分配策略（当前取重叠面积最大的操作者）。
 
@@ -469,6 +484,8 @@ vision:
 | `LABSCRIBE_DB_PATH` / `LABSCRIBE_FRAMES_DIR` | 存储位置 |
 | `LABSCRIBE_VISION_SOURCE` | synthetic/camera/video/images |
 | `LABSCRIBE_EXPERIMENT_ID` | 当前实验与 SOP |
+| `LABSCRIBE_OCR_API_KEY` | `vision.ocr_glm.api_key`（GLM-OCR key，不落盘） |
+| `LABSCRIBE_OCR_BASE_URL` / `LABSCRIBE_OCR_MODEL` | `vision.ocr_glm.base_url` / `.model` |
 
 关键阈值：
 

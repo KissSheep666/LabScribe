@@ -48,6 +48,7 @@ class VisionPipeline:
         self.ocr_every_n = max(1, int(cfg.get("vision.ocr_every_n_frames", 3)))
         self.ocr_min_interval = float(cfg.get("vision.ocr_min_interval_s", 0.05))
         self.min_detection = float(cfg.get("vision.confidence.min_detection", 0.45))
+        self.min_ocr = float(cfg.get("vision.confidence.min_ocr", 0.5))
         self.display_ratio = list(cfg.get("vision.display_roi", [0.20, 0.52, 0.80, 0.86]))
         self.proximity_margin = float(cfg.get("vision.proximity_margin_px", 70))
         self.occlusion_ratio = float(cfg.get("vision.display_occlusion_ratio", 0.30))
@@ -104,8 +105,15 @@ class VisionPipeline:
             result = self.ocr.read(frame.image, display_roi)
             state.last_ocr_frame = frame.index
             state.last_ocr_ts = frame.ts
-            state.raw_reading = result.value if result.ok else None
-            state.last_reading_conf = result.confidence if result.ok else 0.0
+            # ``min_ocr`` is the quality gate every backend shares: a reading
+            # below it must not enter the stabilizer, otherwise noisy samples
+            # can agree by chance and publish a bogus stable value.
+            accepted = (
+                result.ok
+                and result.value is not None
+                and result.confidence >= self.min_ocr
+            )
+            state.raw_reading = result.value if accepted else None
             self.trace.append(
                 {
                     "frame_index": frame.index,
@@ -115,19 +123,24 @@ class VisionPipeline:
                     "value": result.value,
                     "confidence": result.confidence,
                     "ok": result.ok,
+                    "accepted": accepted,
                 }
             )
             stable = state.stabilizer.update(
                 frame.ts,
-                result.value if (result.ok and result.value is not None) else None,
-                result.confidence if result.ok else 0.0,
+                result.value if accepted else None,
+                result.confidence if accepted else 0.0,
             )
             state.stable_now = stable.stable
             state.stable_value = stable.value if stable.stable else None
+            # Confidence of the *stable window*, not of this frame's attempt --
+            # one failed OCR after a good run must not zero a valid reading.
+            state.last_reading_conf = stable.confidence if stable.stable else 0.0
         elif occluded:
             stable = state.stabilizer.update(frame.ts, None, 0.0)
             state.stable_now = False
             state.stable_value = None
+            state.last_reading_conf = 0.0
 
         reading = state.stable_value if state.stable_now else None
         reading_confidence = state.last_reading_conf if reading is not None else None

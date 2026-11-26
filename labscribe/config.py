@@ -16,6 +16,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "tracker": "auto",
         "ocr": "auto",
         "detector_model": "yolo11n.pt",
+        "detector_imgsz": 960,
+        "detector_device": None,
         "class_map": {"person": "actor"},
         "object_id_map": {"instrument": "instrument-1"},
         "display_roi": [0.20, 0.52, 0.80, 0.86],
@@ -28,6 +30,26 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "max_gap_s": 2.0,
         },
         "confidence": {"min_detection": 0.45, "min_ocr": 0.50},
+        "ocr_auto_on_synthetic": False,
+        "ocr_paddle": {
+            "upscale": 2.0,
+            "max_side": 960,
+        },
+        "bytetrack": {
+            "activation_threshold": None,   # default: min(0.25, vision.confidence.min_detection)
+            "lost_track_buffer": 30,
+            "minimum_matching_threshold": 0.8,
+        },
+        "ocr_glm": {
+            "base_url": "https://open.bigmodel.cn/api/paas/v4/layout_parsing",
+            "model": "glm-ocr",
+            "api_key": None,
+            "timeout_s": 60,
+            "upscale": 4.0,
+            "min_interval_s": 0.0,
+            "skip_change_threshold": 4.0,
+            "max_cache_age_s": 5.0,
+        },
         "proximity_margin_px": 70,
         "display_occlusion_ratio": 0.30,
         "source": "synthetic",
@@ -137,6 +159,9 @@ class Config:
             "LABSCRIBE_FRAMES_DIR": "store.frames_dir",
             "LABSCRIBE_VISION_SOURCE": "vision.source",
             "LABSCRIBE_EXPERIMENT_ID": "agent.experiment_id",
+            "LABSCRIBE_OCR_API_KEY": "vision.ocr_glm.api_key",
+            "LABSCRIBE_OCR_BASE_URL": "vision.ocr_glm.base_url",
+            "LABSCRIBE_OCR_MODEL": "vision.ocr_glm.model",
         }
         for env_key, dotted in mapping.items():
             value = os.environ.get(env_key)

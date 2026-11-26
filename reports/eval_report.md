@@ -1,6 +1,6 @@
 # LabScribe Evaluation Report
 
-Generated: `2026-11-17T05:17:09+00:00`
+Generated: `2026-11-26T09:16:25+00:00`
 
 ## Dataset
 
@@ -34,6 +34,6 @@ Generated: `2026-11-17T05:17:09+00:00`
 ## Runtime
 
 - frames processed: **11809**
-- mean frame processing: **1.259 ms**
+- mean frame processing: **1.39 ms**
 - pending (low-confidence) candidates: **0**
-- eval wall clock: **173.22 s**
+- eval wall clock: **176.96 s**

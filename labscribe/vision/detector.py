@@ -93,10 +93,23 @@ class Yolo11Detector(Detector):
         self.model = YOLO(model_path)
         self.class_map: dict[str, str] = dict(cfg.get("vision.class_map", {}) or {})
         self.display_ratio = list(cfg.get("vision.display_roi", [0.20, 0.52, 0.80, 0.86]))
+        # Optional per-class overrides: {"cell phone": [x1, y1, x2, y2]}.
+        self.per_class_roi: dict[str, list[float]] = {
+            str(k): list(v)
+            for k, v in (cfg.get("vision.display_roi_by_class", {}) or {}).items()
+        }
         self.min_conf = float(cfg.get("vision.confidence.min_detection", 0.45))
+        # Inference resolution. Ultralytics scales boxes back to the source
+        # frame, so this only trades speed for recall -- a 4K frame at the
+        # default 640 costs ~3 ms instead of ~400 ms at native resolution.
+        self.imgsz = int(cfg.get("vision.detector_imgsz", 960) or 960)
+        self.device = cfg.get("vision.detector_device")
 
     def detect(self, frame: Frame) -> list[Detection]:
-        results = self.model.predict(frame.image, conf=self.min_conf, verbose=False)
+        kwargs = {"conf": self.min_conf, "imgsz": self.imgsz, "verbose": False}
+        if self.device is not None:
+            kwargs["device"] = self.device
+        results = self.model.predict(frame.image, **kwargs)
         detections: list[Detection] = []
         for result in results:
             names = getattr(result, "names", {}) or {}
@@ -111,11 +124,17 @@ class Yolo11Detector(Detector):
                     role = "actor"
                 if role not in ("actor", "instrument"):
                     continue
+                # Per-class relative display ROI wins over the global ratio.
+                per_class = (self.per_class_roi or {}).get(raw_label)
                 x1, y1, x2, y2 = (float(v) for v in box.xyxy[0].tolist())
                 bbox = BBox(x1, y1, x2, y2).clip(frame.width, frame.height)
                 meta: dict[str, Any] = {"raw_label": raw_label}
                 if role == "instrument":
-                    meta["display_roi"] = _display_roi(bbox, self.display_ratio).as_list()
+                    ratio = [float(v) for v in (per_class or self.display_ratio)]
+                    meta["display_roi"] = _display_roi(bbox, ratio).as_list()
+                    # The tracker recomputes the ROI from its own (smoothed)
+                    # box, so it needs the ratio rather than this frame's rect.
+                    meta["display_roi_ratio"] = ratio
                 detections.append(
                     Detection(
                         label=role,
@@ -137,11 +156,36 @@ def _display_roi(bbox: BBox, ratio: list[float]) -> BBox:
     )
 
 
+def _model_available(cfg: Config) -> bool:
+    """True when the configured weights exist locally or were already fetched.
+
+    A bare name like ``yolo11n.pt`` is downloaded on first use by Ultralytics;
+    ``weights/yolo11n.pt`` is a local file.  ``auto`` should only upgrade to
+    YOLO when one of those is really there.
+    """
+    from pathlib import Path
+
+    from ..paths import resolve_path
+
+    raw = str(cfg.get("vision.detector_model", "yolo11n.pt"))
+    candidate = resolve_path(raw)
+    if candidate is not None and Path(candidate).exists():
+        return True
+    # Ultralytics caches bare model names in the CWD.
+    return Path(raw).exists()
+
+
 def build_detector(cfg: Config) -> Detector:
     mode = str(cfg.get("vision.detector", "auto")).lower()
     if mode == "marker":
         return MarkerDetector(cfg)
     if mode in ("yolo11", "yolo", "auto"):
+        # `auto` only reaches for YOLO when a model file is actually on disk.
+        # Otherwise installing ultralytics (which is easy to do while setting
+        # up a real-video run) would silently swap the deterministic synthetic
+        # demo onto COCO weights, where the demo scene detects nothing.
+        if mode == "auto" and not _model_available(cfg):
+            return MarkerDetector(cfg)
         try:
             detector = Yolo11Detector(cfg)
             if mode == "auto":

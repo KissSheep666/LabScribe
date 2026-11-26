@@ -1,0 +1,3328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1117'/><text x='32' y='44' font-size='28' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2337d0b0'>LS</text></svg>" />
+<title>LabScribe 设计文档合集</title>
+<style>
+
+:root { color-scheme: dark; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: #0d1117;
+  color: #c9d5e2;
+  font: 16px/1.78 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.35; color: #eef4fb; }
+h1 { font-size: 29px; margin: 0 0 20px; }
+h2 { font-size: 21px; margin: 38px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #24303d; }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; color: #9fb0c3; }
+p { margin: 10px 0; }
+a { color: #6cb6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid #24303d; margin: 30px 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 3px 0; }
+strong { color: #f2f7fd; }
+
+blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  background: #121b24;
+  border-left: 3px solid #37d0b0;
+  color: #bfd4e4;
+}
+blockquote p { margin: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+th, td { border: 1px solid #24303d; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #161f29; color: #eaf2fa; }
+tr:nth-child(even) td { background: #101720; }
+
+code {
+  font-family: Consolas, "Cascadia Code", Menlo, monospace;
+  font-size: 0.88em;
+  background: #18222d;
+  color: #a9e6d4;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #0a0f15;
+  border: 1px solid #24303d;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.62;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+
+img { max-width: 100%; display: block; margin: 16px auto; border: 1px solid #24303d; border-radius: 4px; }
+
+footer {
+  max-width: 880px;
+  margin: 42px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #24303d;
+  color: #7b8b9d;
+  font-size: 13px;
+}
+
+@media print {
+  body { background: #fff; color: #111; padding: 0; }
+  h1, h2, h3, h4, strong { color: #000; }
+  pre, code, table, blockquote { background: #f6f8fa; color: #111; border-color: #ddd; }
+  a { color: #0b5cad; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #6e7681 }
+.codehilite { background: #0d1117; color: #E6EDF3 }
+.codehilite .c { color: #8B949E; font-style: italic } /* Comment */
+.codehilite .err { color: #F85149 } /* Error */
+.codehilite .esc { color: #E6EDF3 } /* Escape */
+.codehilite .g { color: #E6EDF3 } /* Generic */
+.codehilite .k { color: #FF7B72 } /* Keyword */
+.codehilite .l { color: #A5D6FF } /* Literal */
+.codehilite .n { color: #E6EDF3 } /* Name */
+.codehilite .o { color: #FF7B72; font-weight: bold } /* Operator */
+.codehilite .x { color: #E6EDF3 } /* Other */
+.codehilite .p { color: #E6EDF3 } /* Punctuation */
+.codehilite .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.codehilite .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.codehilite .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FFA198 } /* Generic.Error */
+.codehilite .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.codehilite .go { color: #8B949E } /* Generic.Output */
+.codehilite .gp { color: #8B949E } /* Generic.Prompt */
+.codehilite .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #79C0FF } /* Generic.Subheading */
+.codehilite .gt { color: #FF7B72 } /* Generic.Traceback */
+.codehilite .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.codehilite .kc { color: #79C0FF } /* Keyword.Constant */
+.codehilite .kd { color: #FF7B72 } /* Keyword.Declaration */
+.codehilite .kn { color: #FF7B72 } /* Keyword.Namespace */
+.codehilite .kp { color: #79C0FF } /* Keyword.Pseudo */
+.codehilite .kr { color: #FF7B72 } /* Keyword.Reserved */
+.codehilite .kt { color: #FF7B72 } /* Keyword.Type */
+.codehilite .ld { color: #79C0FF } /* Literal.Date */
+.codehilite .m { color: #A5D6FF } /* Literal.Number */
+.codehilite .s { color: #A5D6FF } /* Literal.String */
+.codehilite .na { color: #E6EDF3 } /* Name.Attribute */
+.codehilite .nb { color: #E6EDF3 } /* Name.Builtin */
+.codehilite .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.codehilite .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #FFA657 } /* Name.Entity */
+.codehilite .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.codehilite .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #FF7B72 } /* Name.Namespace */
+.codehilite .nx { color: #E6EDF3 } /* Name.Other */
+.codehilite .py { color: #79C0FF } /* Name.Property */
+.codehilite .nt { color: #7EE787 } /* Name.Tag */
+.codehilite .nv { color: #79C0FF } /* Name.Variable */
+.codehilite .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.codehilite .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.codehilite .w { color: #6E7681 } /* Text.Whitespace */
+.codehilite .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #A5D6FF } /* Literal.Number.Float */
+.codehilite .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #79C0FF } /* Literal.String.Affix */
+.codehilite .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.codehilite .sc { color: #A5D6FF } /* Literal.String.Char */
+.codehilite .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.codehilite .sd { color: #A5D6FF } /* Literal.String.Doc */
+.codehilite .s2 { color: #A5D6FF } /* Literal.String.Double */
+.codehilite .se { color: #79C0FF } /* Literal.String.Escape */
+.codehilite .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.codehilite .si { color: #A5D6FF } /* Literal.String.Interpol */
+.codehilite .sx { color: #A5D6FF } /* Literal.String.Other */
+.codehilite .sr { color: #79C0FF } /* Literal.String.Regex */
+.codehilite .s1 { color: #A5D6FF } /* Literal.String.Single */
+.codehilite .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.codehilite .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.codehilite .vc { color: #79C0FF } /* Name.Variable.Class */
+.codehilite .vg { color: #79C0FF } /* Name.Variable.Global */
+.codehilite .vi { color: #79C0FF } /* Name.Variable.Instance */
+.codehilite .vm { color: #79C0FF } /* Name.Variable.Magic */
+.codehilite .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.codehilite { background: #0a0f15; }
+.codehilite pre { margin: 0; padding: 0; border: 0; background: none; }
+pre .codehilite, li .codehilite { background: #0a0f15; }
+
+
+body { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0; padding: 0; }
+nav.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding: 26px 18px 60px; border-right: 1px solid #24303d; background: #0a0e13;
+  font-size: 13px;
+}
+.toc-title { font-size: 15px; font-weight: 600; color: #eef4fb; margin-bottom: 14px; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 0; }
+nav.toc li.section > a { display: block; margin-top: 16px; font-weight: 600; color: #cfe3f5; }
+nav.toc li.doc > a { display: block; padding: 3px 0 3px 12px; color: #93a6b9; border-left: 2px solid transparent; }
+nav.toc li.doc > a:hover { color: #e8f2fc; }
+nav.toc li.doc > a.active { color: #37d0b0; border-left-color: #37d0b0; }
+.toc-meta { margin-top: 24px; color: #62758a; font-size: 12px; line-height: 1.6; }
+main { max-width: 880px; padding: 32px 32px 96px; }
+.doc-hero { border-bottom: 1px solid #24303d; padding-bottom: 22px; margin-bottom: 8px; }
+.doc-hero p { color: #9fb0c3; }
+.doc-section { margin-top: 64px; padding-top: 8px; border-top: 1px solid #24303d; }
+.doc-source { font-size: 12px; color: #7b8b9d; margin: 0 0 18px; }
+.doc-source code { font-size: 12px; }
+h2 { scroll-margin-top: 20px; }
+@media (max-width: 900px) {
+  body { display: block; }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid #24303d; }
+  main { padding: 24px 18px 80px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="toc">
+  <div class="toc-title">LabScribe 文档</div>
+  <ol>
+<li class="section"><a href="#doc-architecture">原理与链路详解</a></li>
+<li class="doc"><a href="#0-一分钟速览">0. 一分钟速览</a></li>
+<li class="doc"><a href="#1-一句话原理与贯穿全文的类比">1. 一句话原理与贯穿全文的类比</a></li>
+<li class="doc"><a href="#2-全局链路图">2. 全局链路图</a></li>
+<li class="doc"><a href="#3-第-1-层视觉层-从像素到可信读数">3. 第 1 层：视觉层 —— 从像素到"可信读数"</a></li>
+<li class="doc"><a href="#31-为什么不能每帧都信">3.1 为什么不能每帧都信</a></li>
+<li class="doc"><a href="#32-检测与跟踪谁在看哪台仪器">3.2 检测与跟踪：谁在看哪台仪器</a></li>
+<li class="doc"><a href="#33-显示区裁剪-ocr-节流-遮挡">3.3 显示区裁剪 + OCR 节流 + 遮挡</a></li>
+<li class="doc"><a href="#34-读数稳定器本项目最巧的一小段代码">3.4 读数稳定器（本项目最巧的一小段代码）</a></li>
+<li class="doc"><a href="#35-真实输出长什么样">3.5 真实输出长什么样</a></li>
+<li class="doc"><a href="#4-第-2-层事件层-把读数流剪成事件">4. 第 2 层：事件层 —— 把"读数流"剪成"事件"</a></li>
+<li class="doc"><a href="#41-为什么需要状态机">4.1 为什么需要状态机</a></li>
+<li class="doc"><a href="#42-会话开始连续-n-帧才算">4.2 会话开始：连续 N 帧才算</a></li>
+<li class="doc"><a href="#43-读数变更带上一次值的证据">4.3 读数变更：带"上一次值"的证据</a></li>
+<li class="doc"><a href="#44-异常独立于变更的第二道闸">4.4 异常：独立于"变更"的第二道闸</a></li>
+<li class="doc"><a href="#45-置信度取最小值容易忽略的细节">4.5 置信度取"最小值"（容易忽略的细节）</a></li>
+<li class="doc"><a href="#46-低置信度-待确认队列">4.6 低置信度 → 待确认队列</a></li>
+<li class="doc"><a href="#47-demo-的-8-个事件真实输出">4.7 Demo 的 8 个事件（真实输出）</a></li>
+<li class="doc"><a href="#5-第-3-层运行时-两条线程与一条传送带">5. 第 3 层：运行时 —— 两条线程与一条传送带</a></li>
+<li class="doc"><a href="#6-第-4-层agent-llm-只做决策不做感知">6. 第 4 层：Agent —— LLM 只做决策，不做感知</a></li>
+<li class="doc"><a href="#61-为什么不让-llm-直接看视频">6.1 为什么不让 LLM 直接看视频</a></li>
+<li class="doc"><a href="#62-一次-agent-回合的真实输入">6.2 一次 Agent 回合的真实输入</a></li>
+<li class="doc"><a href="#63-为什么还要规划建议很关键">6.3 为什么还要"规划建议"（很关键）</a></li>
+<li class="doc"><a href="#64-8-个工具与门禁设计">6.4 8 个工具与"门禁"设计</a></li>
+<li class="doc"><a href="#65-llm-循环">6.5 LLM 循环</a></li>
+<li class="doc"><a href="#66-规则回退">6.6 规则回退</a></li>
+<li class="doc"><a href="#67-安全网保证每条事件都有台账">6.7 安全网：保证"每条事件都有台账"</a></li>
+<li class="doc"><a href="#7-第-5-层存储与追溯-每本台账钉一张照片">7. 第 5 层：存储与追溯 —— 每本台账钉一张照片</a></li>
+<li class="doc"><a href="#71-数据表">7.1 数据表</a></li>
+<li class="doc"><a href="#72-帧不是全存是按需存">7.2 帧不是全存，是按需存</a></li>
+<li class="doc"><a href="#73-追溯链一条命令回到原始画面">7.3 追溯链：一条命令回到原始画面</a></li>
+<li class="doc"><a href="#8-完整走一遍读数-72-的真实旅程">8. 完整走一遍：读数 7.2 的真实旅程</a></li>
+<li class="doc"><a href="#81-异常链路同一-demo-的-152">8.1 异常链路（同一 Demo 的 15.2）</a></li>
+<li class="doc"><a href="#9-数据集训练集验证集测试集到底是什么">9. 数据集：训练集、验证集、测试集到底是什么</a></li>
+<li class="doc"><a href="#91-先厘清四个概念最容易被混用">9.1 先厘清四个概念（最容易被混用）</a></li>
+<li class="doc"><a href="#92-这个项目其实没有训练所以也没有训练集">9.2 这个项目其实没有训练——所以也没有训练集</a></li>
+<li class="doc"><a href="#93-现有的标注集长什么样">9.3 现有的标注集长什么样</a></li>
+<li class="doc"><a href="#94-如果要做训练需要准备什么">9.4 如果要做训练，需要准备什么</a></li>
+<li class="doc"><a href="#95-匹配规则事件是有时间的离散点不能直接算准确率">9.5 匹配规则（事件是"有时间的离散点"，不能直接算准确率）</a></li>
+<li class="doc"><a href="#96-结果">9.6 结果</a></li>
+<li class="doc"><a href="#97-必须说清楚的三点否则-100-会被误读">9.7 必须说清楚的三点（否则 100% 会被误读）</a></li>
+<li class="doc"><a href="#98-数据来源的性质自己出卷自己批卷">9.8 数据来源的性质：自己出卷、自己批卷</a></li>
+<li class="doc"><a href="#10-生产环境下的数据策略">10. 生产环境下的数据策略</a></li>
+<li class="doc"><a href="#101-策略一真实视频-人工标注事件边界">10.1 策略一：真实视频 + 人工标注事件边界</a></li>
+<li class="doc"><a href="#102-策略二把待确认队列变成真实测试集成本最低">10.2 策略二：把待确认队列变成真实测试集（成本最低）</a></li>
+<li class="doc"><a href="#103-策略三换生产后端后重跑">10.3 策略三：换生产后端后重跑</a></li>
+<li class="doc"><a href="#104-三条路怎么配合">10.4 三条路怎么配合</a></li>
+<li class="doc"><a href="#11-设计取舍-faq">11. 设计取舍 FAQ</a></li>
+<li class="doc"><a href="#12-代码地图">12. 代码地图</a></li>
+<li class="doc"><a href="#13-如何扩展">13. 如何扩展</a></li>
+<li class="doc"><a href="#附术语表">附：术语表</a></li>
+<li class="doc"><a href="#附二面试重点按-jd-逐条对照">附二：面试重点（按 JD 逐条对照）</a></li>
+<li class="doc"><a href="#jd-职责-1科研场景-ai-agent任务理解-工具调用-上下文-多步工作流">JD 职责 1：科研场景 AI Agent（任务理解 / 工具调用 / 上下文 / 多步工作流）</a></li>
+<li class="doc"><a href="#jd-职责-2计算机视觉算法检测-分割-跟踪-ocr-读数识别-行为识别">JD 职责 2：计算机视觉算法（检测 / 分割 / 跟踪 / OCR / 读数识别 / 行为识别）</a></li>
+<li class="doc"><a href="#jd-职责-3视觉-agent-融合结构化信息-状态判断-事件触发-记录生成">JD 职责 3：视觉 + Agent 融合（结构化信息 / 状态判断 / 事件触发 / 记录生成）</a></li>
+<li class="doc"><a href="#jd-职责-4多模态理解视觉模型-多模态大模型-业务规则处理遮挡不确定缺失">JD 职责 4：多模态理解（视觉模型 + 多模态大模型 + 业务规则，处理遮挡/不确定/缺失）</a></li>
+<li class="doc"><a href="#高频追问与陷阱题">高频追问与"陷阱题"</a></li>
+<li class="doc"><a href="#建议的现场演示顺序10-分钟">建议的现场演示顺序（10 分钟）</a></li>
+<li class="section"><a href="#doc-sop-graph">SOP 条件图设计（提议）</a></li>
+<li class="doc"><a href="#1-问题线性-sop-假设不成立">1. 问题：线性 SOP 假设不成立</a></li>
+<li class="doc"><a href="#11-现在的实现">1.1 现在的实现</a></li>
+<li class="doc"><a href="#12-真实流程不是一条直线">1.2 真实流程不是一条直线</a></li>
+<li class="doc"><a href="#13-一个具体的失败例子">1.3 一个具体的失败例子</a></li>
+<li class="doc"><a href="#14-四个被写死的假设">1.4 四个被写死的假设</a></li>
+<li class="doc"><a href="#15-第二个独立障碍数据库主键">1.5 第二个独立障碍：数据库主键</a></li>
+<li class="doc"><a href="#2-两个不同的问题重要区分">2. 两个不同的问题（重要区分）</a></li>
+<li class="doc"><a href="#3-目标形态带条件的图">3. 目标形态：带条件的图</a></li>
+<li class="doc"><a href="#4-数据结构改动">4. 数据结构改动</a></li>
+<li class="doc"><a href="#41-字段">4.1 字段</a></li>
+<li class="doc"><a href="#42-示意代码">4.2 示意代码</a></li>
+<li class="doc"><a href="#43-when-是标签不是表达式">4.3 when 是标签，不是表达式</a></li>
+<li class="doc"><a href="#44-yaml-形态">4.4 YAML 形态</a></li>
+<li class="doc"><a href="#5-状态管理">5. 状态管理</a></li>
+<li class="doc"><a href="#51-为什么要新表">5.1 为什么要新表</a></li>
+<li class="doc"><a href="#52-位置必须显式存">5.2 位置必须显式存</a></li>
+<li class="doc"><a href="#53-path-是可审计的轨迹">5.3 path 是可审计的轨迹</a></li>
+<li class="doc"><a href="#54-跨会话怎么算">5.4 跨会话怎么算</a></li>
+<li class="doc"><a href="#6-工具接口的语义变化核心">6. 工具接口的语义变化（核心）</a></li>
+<li class="doc"><a href="#61-validate_step_order-变成边查找">6.1 validate_step_order 变成边查找</a></li>
+<li class="doc"><a href="#62-下一步从单数变复数">6.2 "下一步"从单数变复数</a></li>
+<li class="doc"><a href="#7-决策分层三类条件谁来判断">7. 决策分层（三类条件，谁来判断）</a></li>
+<li class="doc"><a href="#71-agent-回合的顺序">7.1 Agent 回合的顺序</a></li>
+<li class="doc"><a href="#72-规则优先于模型">7.2 规则优先于模型</a></li>
+<li class="doc"><a href="#8-图的来源显式标注-vs-文字提取">8. 图的来源：显式标注 vs 文字提取</a></li>
+<li class="doc"><a href="#81-默认来源是显式标注">8.1 默认来源是显式标注</a></li>
+<li class="doc"><a href="#82-文字提取只用于离线起草">8.2 文字提取只用于离线起草</a></li>
+<li class="doc"><a href="#83-规则文本没写就不猜">8.3 规则：文本没写就不猜</a></li>
+<li class="doc"><a href="#9-迁移路径4-步每步可独立测试">9. 迁移路径（4 步，每步可独立测试）</a></li>
+<li class="doc"><a href="#91-p1-的关键隐式链">9.1 P1 的关键：隐式链</a></li>
+<li class="doc"><a href="#92-各阶段的验收方式">9.2 各阶段的验收方式</a></li>
+<li class="doc"><a href="#10-验证清单">10. 验证清单</a></li>
+<li class="doc"><a href="#11-明确不做">11. 明确不做</a></li>
+<li class="doc"><a href="#12-这一步对-agent-价值的意义">12. 这一步对 Agent 价值的意义</a></li>
+<li class="section"><a href="#doc-occlusion-calibration">遮挡阈值标定</a></li>
+<li class="doc"><a href="#1-一句话结论">1. 一句话结论</a></li>
+<li class="doc"><a href="#2-这个阈值在做什么">2. 这个阈值在做什么</a></li>
+<li class="doc"><a href="#3-实验方法">3. 实验方法</a></li>
+<li class="doc"><a href="#4-结果表">4. 结果表</a></li>
+<li class="doc"><a href="#5-怎么读这张表">5. 怎么读这张表</a></li>
+<li class="doc"><a href="#51-030基本无损但-30-已经不是零错误">5.1 0–30%：基本无损，但 30% 已经不是零错误</a></li>
+<li class="doc"><a href="#52-40灾难性下跌而且错得很像真的">5.2 40%：灾难性下跌，而且错得"很像真的"</a></li>
+<li class="doc"><a href="#53-5070截断与字形残缺语法上仍然合法">5.3 50%–70%：截断与字形残缺，语法上仍然合法</a></li>
+<li class="doc"><a href="#54-所以宁可保守">5.4 所以，宁可保守</a></li>
+<li class="doc"><a href="#6-为什么是-030-而不是-035">6. 为什么是 0.30 而不是 0.35</a></li>
+<li class="doc"><a href="#7-实验的局限">7. 实验的局限</a></li>
+<li class="doc"><a href="#8-怎么在生产里重做这个标定">8. 怎么在生产里重做这个标定</a></li>
+<li class="doc"><a href="#9-相关">9. 相关</a></li>
+<li class="section"><a href="#doc-related-work">相关方案调研</a></li>
+<li class="doc"><a href="#1-最接近的项目">1. 最接近的项目</a></li>
+<li class="doc"><a href="#mannlabsproteomics_lab_agent-多模态实验室-agent26apache-20">MannLabs/proteomics_lab_agent — 多模态实验室 Agent（26★，Apache-2.0）</a></li>
+<li class="doc"><a href="#nvidiasop-monitoring-blueprints-视频-sop-合规监控65">NVIDIA/sop-monitoring-blueprints — 视频 SOP 合规监控（65★）</a></li>
+<li class="doc"><a href="#zbbiolab-robot-mcp-实验室视觉机器人小众但非常贴近">zbbio/lab-robot — MCP 实验室视觉机器人（小众但非常贴近）</a></li>
+<li class="doc"><a href="#kratszlabscript-ai-执行感知的移液机器人-agent131">KRATSZ/LabScript-AI — 执行感知的移液机器人 Agent（131★）</a></li>
+<li class="doc"><a href="#zaixizhanglabos-wu-yclabclaw-自进化实验室-co-scientist33-1070">zaixizhang/LabOS / wu-yc/LabClaw — 自进化实验室 Co-Scientist（33★ / 1070★）</a></li>
+<li class="doc"><a href="#ur-whitelabchemcrow-public971与-gomesgroupcoscientist214">ur-whitelab/chemcrow-public（971★）与 gomesgroup/coscientist（214★）</a></li>
+<li class="doc"><a href="#2-互补生态">2. 互补生态</a></li>
+<li class="doc"><a href="#3-差异化定位">3. 差异化定位</a></li>
+<li class="doc"><a href="#4-deepseek-flash-端点验证2026-11-17">4. DeepSeek Flash 端点验证（2026-11-17）</a></li>
+<li class="doc"><a href="#5-建议的演进路线">5. 建议的演进路线</a></li>
+<li class="doc"><a href="#p0低成本直接补强当前闭环">P0（低成本、直接补强当前闭环）</a></li>
+<li class="doc"><a href="#p1互操作与审计">P1（互操作与审计）</a></li>
+<li class="doc"><a href="#p2更强的视觉理解">P2（更强的视觉理解）</a></li>
+<li class="doc"><a href="#p3执行扩展若未来加入控制">P3（执行扩展，若未来加入控制）</a></li>
+<li class="doc"><a href="#6-明确不照搬">6. 明确不照搬</a></li>
+  </ol>
+  <div class="toc-meta">生成于 2026-11-22 · 由 <code>scripts/build_docs.py --merge</code> 从 4 份 Markdown 合并</div>
+</nav>
+<main>
+<header class="doc-hero">
+  <h1>LabScribe 设计文档合集</h1>
+  <p>把摄像头里的「人在用仪器做实验」自动变成可审计的实验日志。<br />
+  本页是 4 份设计文档的合并版，按阅读顺序排列；每节标题下标注了它原本所在的文件。</p>
+</header>
+<section class="doc-section" id="doc-architecture"><h2>原理与链路详解</h2><p class="doc-source">五层架构、事件折叠、Agent 循环、数据集与评测 · 原文 <code>docs/architecture.md</code></p><blockquote>
+<p>面向想真正理解这个项目的人：先讲清楚<strong>为什么这么设计</strong>，再看<strong>关键代码</strong>，最后用<strong>真实运行数据</strong>走完一遍。
+文中代码均来自当前仓库，可以对照 <code>labscribe/</code> 下同名文件阅读。</p>
+</blockquote>
+<hr />
+<h2 id="0-一分钟速览">0. 一分钟速览</h2>
+<p>LabScribe 做一件事：<strong>把摄像头里的"人在用仪器做实验"自动变成可以审计的实验日志。</strong></p>
+<p>三个数字概括它：</p>
+<table>
+<thead>
+<tr>
+<th>数字</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 帧</strong></td>
+<td>人工复核一条记录只需要看 1 张原始画面</td>
+</tr>
+<tr>
+<td><strong>4 类事件</strong></td>
+<td><code>session_start</code> / <code>reading_change</code> / <code>session_end</code> / <code>anomaly</code></td>
+</tr>
+<tr>
+<td><strong>8 个工具</strong></td>
+<td>LLM 能调用的确定性动作，所有副作用都要经过它们</td>
+</tr>
+</tbody>
+</table>
+<p>它不训练自己的视觉模型，也不让 LLM 直接看视频。整条链路是：</p>
+<div class="codehilite"><pre><span></span><code>画面 → 检测/跟踪 → OCR 读数 → 稳定化 → 规则状态机 → 事件 → LLM 工具调用 → 记录/告警/SOP
+</code></pre></div>
+
+<p><strong>阅读说明</strong>：这是一份端到端的原理文档，不需要事先了解 CV 或 LLM。
+第 3–7 节按数据流逐层拆解（代码 + 类比），第 8 节用一个真实事件串起全链路，
+第 9 节讲数据集与评测（含训练集/测试集概念），第 10 节讲生产环境如何获得可信的真实数据，
+第 11 节是常见疑问，文末附<strong>面试重点</strong>（按「AI Agent 工程实习生」JD 逐条对照）。每节都可独立阅读，卡住时可以先跳到第 8 节看全景。</p>
+<p>常用术语速查（完整版见文末术语表）：</p>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>帧 Frame</strong></td>
+<td>视频里的一张图 + 时间戳</td>
+</tr>
+<tr>
+<td><strong>检测 Detection</strong></td>
+<td>图上框出的"这是仪器/这是人"，带置信度</td>
+</tr>
+<tr>
+<td><strong>跟踪 Track</strong></td>
+<td>给同一个目标在连续帧里保持同一个 ID</td>
+</tr>
+<tr>
+<td><strong>OCR</strong></td>
+<td>把显示区的画面识别成数字</td>
+</tr>
+<tr>
+<td><strong>稳定化</strong></td>
+<td>连续几次读数一致才认为可信，防抖</td>
+</tr>
+<tr>
+<td><strong>观测 Observation</strong></td>
+<td>单帧对单台仪器的汇总（有人吗？读数多少？稳吗？挡了吗？）</td>
+</tr>
+<tr>
+<td><strong>事件 Event</strong></td>
+<td>有开始/结束语义的离散事实，如"读数从 3.5 变成 7.2"</td>
+</tr>
+<tr>
+<td><strong>SOP</strong></td>
+<td>标准操作流程，有序步骤 + 每步期望读数</td>
+</tr>
+<tr>
+<td><strong>工具调用 Tool call</strong></td>
+<td>LLM 请求执行一个确定性函数（写记录、查 SOP、告警）</td>
+</tr>
+<tr>
+<td><strong>追溯 Traceability</strong></td>
+<td>每条记录都能反查回产生它的原始画面</td>
+</tr>
+<tr>
+<td><strong>测试集 Test set</strong></td>
+<td>从不参与调参、只用于最终报数的数据</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-一句话原理与贯穿全文的类比">1. 一句话原理与贯穿全文的类比</h2>
+<blockquote>
+<p><strong>类比：实验室里有一位"不眨眼的实习生"和一个"只按规矩办事的书记员"。</strong></p>
+<ul>
+<li><strong>实习生（视觉层）</strong> 盯着仪器屏幕，但他不是每看一眼就汇报——他要<strong>连续几次看到同一个数字</strong>才敢记下来；</li>
+<li><strong>记录员（事件层）</strong> 把实习生的碎碎念剪成"开始干活了 / 数变了 / 干完了 / 出事了"四类<strong>镜头</strong>；</li>
+<li><strong>书记员（Agent）</strong> 拿着 SOP 手册，检查"第几步了、读数对不对、该写哪一栏"，然后<strong>用笔写进台账</strong>；</li>
+<li><strong>档案室（存储层）</strong> 每一条台账都<strong>钉着当时的照片</strong>，任何一条都能翻回原始那一帧；</li>
+<li>如果书记员请假（LLM 超时/没 key），有<strong>代理书记员</strong>按同样的模板把台账写完，绝不会漏页。</li>
+</ul>
+</blockquote>
+<p>这个类比对应到代码里的五层，后面每层都会展开。</p>
+<table>
+<thead>
+<tr>
+<th>类比角色</th>
+<th>对应模块</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实习生</td>
+<td><code>labscribe/vision/</code></td>
+<td>检测、跟踪、OCR、读数稳定</td>
+</tr>
+<tr>
+<td>记录员</td>
+<td><code>labscribe/events/</code></td>
+<td>连续帧 → 离散事件</td>
+</tr>
+<tr>
+<td>传送带</td>
+<td><code>labscribe/runtime.py</code></td>
+<td>视觉线程 → 队列 → Agent 线程</td>
+</tr>
+<tr>
+<td>书记员</td>
+<td><code>labscribe/agent/</code></td>
+<td>LLM + 工具调用 + 规则回退</td>
+</tr>
+<tr>
+<td>档案室</td>
+<td><code>labscribe/store/</code></td>
+<td>SQLite + 原始帧 + 追溯</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-全局链路图">2. 全局链路图</h2>
+<div class="codehilite"><pre><span></span><code>┌──────────────────────────── ① 视觉层（每个视频帧） ────────────────────────────┐
+│                                                                              │
+│  Frame ──► Detector ──► Tracker ──► 选出 instrument + 最近的 actor            │
+│             YOLO11      ByteTrack       │                                     │
+│                                         ▼                                     │
+│                              显示区被遮挡？── 是 ──► 不 OCR（不伪造读数）      │
+│                                         │ 否                                  │
+│                                         ▼                                     │
+│                            每 N 帧节流一次 OCR（PaddleOCR / 模板）             │
+│                                         │                                     │
+│                                         ▼                                     │
+│                          ReadingStabilizer（连续 3 次一致才算数）              │
+└──────────────────────────────────────────┬───────────────────────────────────┘
+                                           │ Observation
+                                           │ {actor, object, action, reading,
+                                           │  confidence, frame_id, occluded}
+┌──────────────────────────────────────────▼───────────────────────────────────┐
+│ ② 事件层 RuleStateMachine（每个观测）                                          │
+│                                                                              │
+│   session_start（连续 N 帧有人）   reading_change（稳定值与上次差 &gt; 容差）      │
+│   session_end（人离开 &gt; 1.2s）     anomaly（读数超出 [min,max]）               │
+│                                                                              │
+│   置信度 &lt; 0.55 ──► 不改状态，进 PendingCandidate（待人工确认）                │
+└──────────────────────────────────────────┬───────────────────────────────────┘
+                                           │ LabEvent（带 event_id + source_frame）
+                                           ▼
+                                    queue.Queue  ← 视觉线程只放不取，不阻塞
+                                           │
+┌──────────────────────────────────────────▼───────────────────────────────────┐
+│ ③ Agent 层 LabAgent（每个事件一次完整回合）                                    │
+│                                                                              │
+│   system: 角色 + SOP + 硬规则                                                │
+│   user:   事件 JSON + 会话上下文 + 确定性规划建议                              │
+│                    │                                                         │
+│                    ▼                                                         │
+│   deepseek-flash ⇄ 8 个工具（校验/写记录/推进步骤/告警）                       │
+│                    │                                                         │
+│   每个工具调用 → agent_steps 表（参数、返回值、耗时，可回放）                   │
+│   LLM 失败 → 规则 Agent；模型漏写 → 安全网补写                                 │
+└──────────────────────────────────────────┬───────────────────────────────────┘
+                                           │
+              ┌────────────────────────────┼────────────────────────────┐
+              ▼                            ▼                            ▼
+        records（台账）               alerts（告警）               frames/*.jpg
+        带 event_id                 关联 event_id               按需落盘
+              │                            │                            │
+              └────────────► 追溯：record → event → source_frame ◄──────┘
+</code></pre></div>
+
+<p>关键点：<strong>视觉线程和 Agent 线程解耦</strong>。LLM 一次要 2–4 秒，画面不能停；所以视觉侧只管往队列里丢事件，Agent 侧慢慢处理。Demo 里 140 帧只处理了约 1.4 秒（不含 LLM），8 个事件全部正确入队。</p>
+<p>两条循环的骨架只有三行：视觉线程 <code>agent_queue.put(event)</code>，Agent 线程 <code>agent_queue.get()</code>，结束时放一个 <code>None</code> 作为收尾信号。</p>
+<hr />
+<h2 id="3-第-1-层视觉层-从像素到可信读数">3. 第 1 层：视觉层 —— 从像素到"可信读数"</h2>
+<h3 id="31-为什么不能每帧都信">3.1 为什么不能每帧都信</h3>
+<blockquote>
+<p><strong>类比：看温度计。</strong> 你瞥一眼是 36.5，再看一眼是 36.8，第三眼又回到 36.5。你不会立刻把三个数都记进实验记录——你会等它<strong>稳定</strong>。</p>
+</blockquote>
+<p>如果直接把每帧 OCR 结果写进记录，会出现三类垃圾数据：</p>
+<ol>
+<li><strong>抖动</strong>：数字 7.2 / 7.3 / 7.2 来回跳，无法判断真实值；</li>
+<li><strong>遮挡</strong>：手挡住半个屏幕，OCR 把 "1" 读成 "7"；</li>
+<li><strong>空帧</strong>：显示区被完全遮住，OCR 返回垃圾或空串。</li>
+</ol>
+<p>所以视觉层做四件事：检测 → 跟踪 → 节流 OCR → 稳定化。</p>
+<h3 id="32-检测与跟踪谁在看哪台仪器">3.2 检测与跟踪：谁在看哪台仪器</h3>
+<p>视觉层的主循环只有三步：<code>detector.detect(frame)</code> 拿到检测框 → <code>tracker.update(...)</code> 给每个目标贴上稳定 ID → 按角色分成 <code>actor</code> 人和 <code>instrument</code> 仪器，逐个生成观测。</p>
+<ul>
+<li><code>Detector</code>：生产环境是 YOLO11，离线是 <code>MarkerDetector</code>（颜色标记）。角色只有两种：<code>actor</code>（人/手）和 <code>instrument</code>（仪器）。分类映射在 <code>vision.class_map</code>。</li>
+<li><code>Tracker</code>：生产环境 ByteTrack，离线是 IoU 跟踪器。它保证同一台仪器在连续帧里拿到<strong>稳定的 track_id</strong>，不会一会 <code>instrument-1</code> 一会 <code>instrument-2</code>。</li>
+<li><code>object_id</code>：配置里可以把类别映射成固定 ID（<code>instrument-1</code>），生产环境可用 track id 区分多台同类仪器。</li>
+</ul>
+<blockquote>
+<p><strong>类比：跟踪就像给每个"演员"贴胸牌。</strong> 帧与帧之间演员会移动，但胸牌号不变，这样"读数变化"才能归到同一个对象名下。</p>
+</blockquote>
+<h3 id="33-显示区裁剪-ocr-节流-遮挡">3.3 显示区裁剪 + OCR 节流 + 遮挡</h3>
+<p>每个观测做四件事，顺序很重要：<strong>先判遮挡 → 再决定要不要 OCR → 只裁显示区 → 节流</strong>。</p>
+<ol>
+<li><strong>只裁显示区</strong>：整帧 OCR 又慢又容易读到标签文字（TITRATOR）。显示区按仪器框的固定比例裁剪（<code>vision.display_roi = [0.20, 0.52, 0.80, 0.86]</code>）。</li>
+<li><strong>按帧节流</strong>：<code>ocr_every_n_frames=3</code>，10 fps 下每 0.3 秒读一次。OCR 是整条视觉链路最贵的一步。</li>
+<li><strong>遮挡 ≠ 0</strong>：手挡住时传 <code>None</code>，而不是 <code>0.0</code>。这很重要——如果传 0，状态机会认为"读数变成 0 了"，写出一条假记录。传 <code>None</code> 表示"这一帧没有可信观测"。</li>
+<li><strong>遮挡判定</strong>：人框覆盖显示区 ≥ 30% 就不读，不做"猜一个"。</li>
+</ol>
+<blockquote>
+<p><code>display_occlusion_ratio = 0.30</code> 的实际标定实验与曲线见 <a href="#doc-occlusion-calibration"><code>docs/occlusion-calibration.md</code></a>。
+实测准确率在 30%–40% 之间断崖式下跌，0.30 落在悬崖前，是保守但站得住的选择。</p>
+<p><strong>类比：实习生被手挡住时会说"没看清"，而不是"我看到 0"。</strong></p>
+</blockquote>
+<h3 id="34-读数稳定器本项目最巧的一小段代码">3.4 读数稳定器（本项目最巧的一小段代码）</h3>
+<p>这是全项目最值得看的一段代码，因为它决定了"什么才算一个可信的事实"。</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># labscribe/vision/stability.py（核心逻辑，已省略 dataclass 样板）</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ts</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StableReading</span><span class="p">:</span>
+    <span class="c1"># 1. 断档太久：旧基线作废</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ts</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_gap_s</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span> <span class="o">=</span> <span class="n">ts</span>
+
+    <span class="c1"># 2. 空帧/遮挡：保留旧值，但标记"不新鲜"</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">confidence</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">StableReading</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span><span class="p">,</span> <span class="n">stable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">changed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">ts</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">confidence</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">stable_samples</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">StableReading</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">stable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="c1"># 3. 最近 N 个样本是否一致（相对容差，随量程放大）</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">stable_samples</span><span class="p">:]]</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tolerance_abs</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">tolerance_rel</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">StableReading</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">stable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>      <span class="c1"># 还在跳，不认</span>
+
+    <span class="c1"># 4. 与上次稳定值比较，跃变只报一次</span>
+    <span class="n">changed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tolerance</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">StableReading</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_last_stable</span><span class="p">,</span> <span class="n">stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">changed</span><span class="o">=</span><span class="n">changed</span><span class="p">)</span>
+</code></pre></div>
+
+<p>逐条翻译：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>距上次样本超过 <code>max_gap_s=2.0s</code></td>
+<td>断档太久，旧基线作废，重新开始</td>
+</tr>
+<tr>
+<td><code>None</code> / 置信度 0</td>
+<td>空帧或遮挡，<strong>保留</strong>上一次稳定值，但标记 <code>stable=False</code></td>
+</tr>
+<tr>
+<td>样本不足 <code>stable_samples=3</code></td>
+<td>继续观察，不输出稳定值</td>
+</tr>
+<tr>
+<td>窗口极差 &gt; 容差</td>
+<td>读数还在跳，不认</td>
+</tr>
+<tr>
+<td>与上次稳定值差 &gt; 容差</td>
+<td>真正的"读数变更"，且<strong>只发一次</strong></td>
+</tr>
+</tbody>
+</table>
+<p>容差不是固定值，而是：</p>
+<div class="codehilite"><pre><span></span><code>tolerance = tolerance_abs + tolerance_rel × |mean|
+          = 0.25 + 0.01 × |读数|
+</code></pre></div>
+
+<blockquote>
+<p><strong>类比：菜市场的电子秤。</strong> 秤上放东西时数字会抖，你会等它停；如果两个人同时往上放，你还会等更久。而且"跳 0.1 克"你不当回事，"跳 5 克"你才会重新称。这里就是同一个逻辑：<strong>静差容忍、突变才记录</strong>。</p>
+</blockquote>
+<p><strong>为什么 <code>changed</code> 只发一次？</strong> 因为读数稳定后，每一帧都会满足"稳定"，如果不做状态记忆，就会每帧写一条 <code>reading_change</code>——一个 10 秒的实验能写出 100 条重复记录。</p>
+<h3 id="35-真实输出长什么样">3.5 真实输出长什么样</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"frame_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo-00098"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"detections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"instrument"</span><span class="p">,</span><span class="w"> </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.99</span><span class="p">,</span><span class="w">   </span><span class="nt">"bbox"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">247</span><span class="p">,</span><span class="w"> </span><span class="mi">55</span><span class="p">,</span><span class="w"> </span><span class="mi">455</span><span class="p">,</span><span class="w"> </span><span class="mi">235</span><span class="p">]},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"actor"</span><span class="p">,</span><span class="w">      </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9593</span><span class="p">,</span><span class="w"> </span><span class="nt">"bbox"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">390</span><span class="p">,</span><span class="w"> </span><span class="mi">73</span><span class="p">,</span><span class="w"> </span><span class="mi">476</span><span class="p">,</span><span class="w"> </span><span class="mi">275</span><span class="p">]}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"display_roi"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">290.4</span><span class="p">,</span><span class="w"> </span><span class="mf">148.48</span><span class="p">,</span><span class="w"> </span><span class="mf">411.6</span><span class="p">,</span><span class="w"> </span><span class="mf">207.64</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"ocr"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7.2"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mf">7.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9431</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"reading_stabilizer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"samples"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"window_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="p">,</span><span class="w"> </span><span class="nt">"stable_value"</span><span class="p">:</span><span class="w"> </span><span class="mf">7.2</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2 id="4-第-2-层事件层-把读数流剪成事件">4. 第 2 层：事件层 —— 把"读数流"剪成"事件"</h2>
+<h3 id="41-为什么需要状态机">4.1 为什么需要状态机</h3>
+<blockquote>
+<p><strong>类比：看监控回放。</strong> 你要的不是"第 1 帧有人、第 2 帧有人、……第 140 帧没人"，而是"<strong>他 1.4 秒开始用滴定仪，4.8 秒读数变了，6.7 秒走了</strong>"。</p>
+</blockquote>
+<p>状态机就是那个"剪辑师"。它每个观测只做很少的判断，但因为有<strong>记忆</strong>（<code>_ObjectState</code>），所以能识别出"一段连续行为"。</p>
+<p>这份记忆只有六个字段，值得记住：<code>phase</code>（idle/active）、<code>session_id</code>、<code>interact_frames</code>（连续看见人的帧数）、<code>last_interact_ts</code>（最后一次看到人的时间）、<code>last_reading</code>（上一次稳定读数）、<code>last_anomaly_reading</code>（上次告警的超限值，用来去重）。</p>
+<h3 id="42-会话开始连续-n-帧才算">4.2 会话开始：连续 N 帧才算</h3>
+<p>规则：<code>idle</code> 状态下，连续 <code>session_start_frames=3</code> 帧检测到人在操作，才切到 <code>active</code> 并发 <code>session_start</code>；<code>interacting</code> 期间不断刷新 <code>last_interact_ts</code>；一旦超过 <code>session_end_idle_s=1.2</code> 秒没有交互，发 <code>session_end</code> 并回到 <code>idle</code>。</p>
+<ul>
+<li><code>session_start_frames=3</code>：路过镜头、误检、单帧闪烁都不会触发"开始实验"。</li>
+<li><code>session_end_idle_s=1.2</code>：人离开 1.2 秒才判定结束。短暂转身拿东西不算结束。</li>
+</ul>
+<blockquote>
+<p><strong>类比：电梯关门键。</strong> 按一下不动，连按三下才关门——防误触。</p>
+</blockquote>
+<h3 id="43-读数变更带上一次值的证据">4.3 读数变更：带"上一次值"的证据</h3>
+<p>规则：稳定读数与 <code>last_reading</code> 相差超过 <code>reading_tol</code> 时才发事件，并把旧值写进 <code>meta.previous_reading</code>；第一次拿到稳定读数只建立基线，不发事件。</p>
+<p>注意事件里带了 <code>previous_reading</code>。这不是装饰——Agent 写记录时可以直接引用"3.5 → 7.2"，人工复核也一眼能看出改了哪一栏。</p>
+<h3 id="44-异常独立于变更的第二道闸">4.4 异常：独立于"变更"的第二道闸</h3>
+<p>读数既会触发 <code>reading_change</code>（因为变了），也会触发 <code>anomaly</code>（因为超限）。两者<strong>故意分开</strong>：</p>
+<ul>
+<li><code>reading_change</code> 是"发生了什么"；</li>
+<li><code>anomaly</code> 是"这件事是否违规"。</li>
+</ul>
+<p>规则：读数超出 <code>events.limits</code> 的 <code>[min, max]</code> 时发 <code>anomaly</code>；用 <code>last_anomaly_reading</code> 记住上一次告警的值，同一个超限值不会每帧告警一次；读数回到范围内再清除该记录。</p>
+<h3 id="45-置信度取最小值容易忽略的细节">4.5 置信度取"最小值"（容易忽略的细节）</h3>
+<p>一次观测有两份置信度：</p>
+<ul>
+<li>检测置信度：<strong>仪器</strong>认得准不准；</li>
+<li>OCR 置信度：<strong>读数</strong>读得准不准。</li>
+</ul>
+<p>两者取 <code>min</code> 作为有效置信度。意味着：<strong>仪器检测很准但数字读糊了，也不能算可信。</strong></p>
+<blockquote>
+<p><strong>类比：双人签字。</strong> 会计和出纳都签字才能付款；任何一个人说"我看不清"，这笔账就挂起。</p>
+</blockquote>
+<h3 id="46-低置信度-待确认队列">4.6 低置信度 → 待确认队列</h3>
+<p>门禁规则很简单：<strong>置信度低于 <code>events.min_confidence</code> 时，不改状态机状态，只把候选写入 <code>pending</code> 表。</strong></p>
+<p>为什么"不改状态、只累积证据"？因为置信度低时仍然可能有 3 帧连续的弱信号。如果直接丢弃，第二天的模糊场景就会漏记。现在它会被放进 <code>pending</code> 表，Dashboard 上人工点一下"确认"，就会生成一个 <code>human_confirmed</code> 事件，并<strong>继续交给 Agent 写记录</strong>。</p>
+<blockquote>
+<p><strong>类比：收银台的"待核筐"。</strong> 扫不清的商品先放一边，不影响后面结账；人工确认后补扫，账照样完整。</p>
+</blockquote>
+<h3 id="47-demo-的-8-个事件真实输出">4.7 Demo 的 8 个事件（真实输出）</h3>
+<div class="codehilite"><pre><span></span><code>t= 1.40s  session_start  reading=0.0    conf=0.99  frame=demo-00014
+t= 4.80s  reading_change reading=3.5    conf=0.83  frame=demo-00048
+t= 6.70s  session_end    reading=3.5    conf=0.99  frame=demo-00067
+t= 7.40s  session_start  reading=3.5    conf=0.99  frame=demo-00074
+t= 9.80s  reading_change reading=7.2    conf=0.94  frame=demo-00098
+t=11.60s  reading_change reading=15.2   conf=0.88  frame=demo-00116
+t=11.60s  anomaly        reading=15.2   conf=0.88  frame=demo-00116
+t=13.30s  session_end    reading=15.2   conf=0.99  frame=demo-00133
+</code></pre></div>
+
+<p>注意第 5 条：屏幕上 <strong>8.4 秒</strong>就变成了 7.2，但手在 <strong>8.1–9.1 秒</strong>遮挡，所以系统等到 <strong>9.8 秒</strong>手移开、读数稳定后才确认。这就是"遮挡不伪造读数"的直接效果。</p>
+<hr />
+<h2 id="5-第-3-层运行时-两条线程与一条传送带">5. 第 3 层：运行时 —— 两条线程与一条传送带</h2>
+<blockquote>
+<p><strong>类比：厨房。</strong> 备菜师傅（视觉）手很快，炉子（LLM）很慢。备好的菜放在出餐口（队列），炉子有空就取一份。备菜不会因为炉子忙而停下。</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>Vision thread ──► queue.Queue ──► Agent thread
+   ~1.3 ms/帧          事件             一次 LLM 2–4 s
+</code></pre></div>
+
+<p>为什么必须解耦？数字很直观：</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>单次耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视觉一帧（离线后端）</td>
+<td>≈ 1.3 ms</td>
+</tr>
+<tr>
+<td>一次 OCR</td>
+<td>数毫秒–数十毫秒</td>
+</tr>
+<tr>
+<td>一次 LLM 工具回合</td>
+<td>2000–4000 ms</td>
+</tr>
+</tbody>
+</table>
+<p>如果同步处理，摄像头会卡成幻灯片。解耦后，视觉侧 140 帧 1.4 秒跑完，Agent 侧按自己的节奏消化 8 个事件。</p>
+<p>收尾也很直接：<code>stop()</code> 先置停止标志，往队列塞一个 <code>None</code> 唤醒 Agent 线程，再带超时 join 两条线程。
+另外每次 <code>start()</code> 都会重建 <code>RuleStateMachine</code> 和 <code>EventProcessor</code>，避免上一次运行的会话状态串到下一次
+（有专门测试 <code>test_runtime_can_rerun_a_scenario_without_state_bleed</code>）。</p>
+<hr />
+<h2 id="6-第-4-层agent-llm-只做决策不做感知">6. 第 4 层：Agent —— LLM 只做决策，不做感知</h2>
+<h3 id="61-为什么不让-llm-直接看视频">6.1 为什么不让 LLM 直接看视频</h3>
+<p>这是整个项目最重要的取舍。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>每帧成本</th>
+<th>时序稳定性</th>
+<th>可审计性</th>
+<th>可离线复现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM 逐帧看画面</td>
+<td>极高（每帧一次多模态调用）</td>
+<td>差（模型对"同一数字"可能给出不同回答）</td>
+<td>差（推理过程不可复现）</td>
+<td>差</td>
+</tr>
+<tr>
+<td><strong>事件化后 LLM 决策</strong></td>
+<td>低（一个事件一次调用）</td>
+<td>好（稳定器 + 规则先筛）</td>
+<td>好（输入是结构化 JSON）</td>
+<td>好（同一事件必得同一输入）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>类比：CEO 不需要看每个员工的电脑屏幕。</strong> 他需要的是<strong>周报</strong>（事件），然后基于周报做决策（工具调用）。周报的统计口径由系统保证，CEO 只负责按制度办事。</p>
+</blockquote>
+<p>LLM 的能力用在正确的地方：<strong>理解 SOP、选择工具、组织措辞、处理边界情况</strong>，而不是"看像素"。</p>
+<h3 id="62-一次-agent-回合的真实输入">6.2 一次 Agent 回合的真实输入</h3>
+<div class="codehilite"><pre><span></span><code>Event:
+{"event_id": "evt-34e70dd8191f", "type": "reading_change", "ts": 9.8,
+ "object_id": "instrument-1", "actor_id": "actor-3", "action": "interacting",
+ "reading": 7.2, "confidence": 0.9365, "source_frame": "demo-00098",
+ "session_id": "sess-7c19c8d1f8bf",
+ "meta": {"previous_reading": 3.5, "limits": {"min": 0.0, "max": 14.0}}}
+
+Session context:
+{"completed_steps": ["S1"],
+ "next_step": {"id": "S2", "name": "加入样品", "expected_reading": null},
+ "recent_events": [ ...5 条... ],
+ "recent_records": [ ...1 条... ]}
+
+Planner guidance (deterministic, derived from the SOP):
+{"current_step": {"id": "S2", ...},
+ "recommended_actions": [
+   {"tool": "validate_step_order", "arguments": {...}, "why": "..."},
+   {"tool": "validate_reading",    "arguments": {...}, "why": "..."},
+   {"tool": "write_experiment_record", "arguments": {...}, "why": "..."},
+   {"tool": "advance_sop_step",     "arguments": {...}, "why": "..."}]}
+</code></pre></div>
+
+<p>三块内容分工：</p>
+<ol>
+<li><strong>Event</strong>：唯一事实来源。模型被要求"不许编造事件里没有的读数/时间/帧"。</li>
+<li><strong>Session context</strong>：让模型知道"上下文到哪了"，避免它重复写记录或跳步。</li>
+<li><strong>Planner guidance</strong>：由<strong>确定性代码</strong>根据 SOP 算出的建议动作。</li>
+</ol>
+<h3 id="63-为什么还要规划建议很关键">6.3 为什么还要"规划建议"（很关键）</h3>
+<p>最初版本只给模型 system + event + context。实测发现一个真实问题：模型<strong>过度保守</strong>——明明读数在范围内，它只写记录、不肯推进 SOP 步骤，导致流程停在 S1。</p>
+<p>原因不是模型笨，而是"推进步骤"这件事需要判断"这一步是否真的做完"，单看一个事件信息不足。所以我们加了一层<strong>确定性规划</strong>：用和规则 Agent 相同的逻辑算出建议动作，作为<strong>参考</strong>给模型。</p>
+<p>它不替模型决策：</p>
+<ul>
+<li>模型仍然自己选工具、自己组织 summary 措辞；</li>
+<li>工具层仍然独立校验（越序会被拒绝）；</li>
+<li>真实效果：LLM 从"停在 S1"变为"S1→S2→S3 正常推进"。</li>
+</ul>
+<blockquote>
+<p><strong>类比：实习生带着一份"建议操作清单"去找主管签字。</strong> 清单是系统自动生成的，主管可以采纳、可以改，但签字前仍要自己核对。</p>
+</blockquote>
+<h3 id="64-8-个工具与门禁设计">6.4 8 个工具与"门禁"设计</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>性质</th>
+<th>门禁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_sop_step</code></td>
+<td>读</td>
+<td>未知实验/步骤报错</td>
+</tr>
+<tr>
+<td><code>validate_step_order</code></td>
+<td>读</td>
+<td>返回 <code>allowed</code>，越序明确说明期望步骤</td>
+</tr>
+<tr>
+<td><code>validate_reading</code></td>
+<td>读</td>
+<td>与步骤 <code>expected_reading</code> 比范围</td>
+</tr>
+<tr>
+<td><code>write_experiment_record</code></td>
+<td>写</td>
+<td><strong>event_id 必须真实存在</strong>；幂等；继承 <code>source_frame</code></td>
+</tr>
+<tr>
+<td><code>advance_sop_step</code></td>
+<td>写</td>
+<td><strong>内部再次校验顺序</strong>，越序拒绝；SOP 进度按实验持久化</td>
+</tr>
+<tr>
+<td><code>raise_alert</code></td>
+<td>写</td>
+<td>severity 白名单</td>
+</tr>
+<tr>
+<td><code>get_recent_events</code></td>
+<td>读</td>
+<td>limit 上限</td>
+</tr>
+<tr>
+<td><code>get_session_context</code></td>
+<td>读</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>SOP 目前是线性列表</strong>：<code>validate_step_order</code> 只放行"第一个未完成步骤"。
+把它改成带条件的图（分支/循环/回退），以及随之而来的 <code>run_state</code> 与决策分层，
+完整设计见 <a href="#doc-sop-graph"><code>docs/sop-graph.md</code></a>。这是<strong>提议稿，尚未实现</strong>。</p>
+</blockquote>
+<p><strong>最重要的门禁：<code>write_experiment_record</code> 不允许模型提供帧号和读数。</strong></p>
+<p>模型只能给一个 <code>event_id</code>。工具拿它去库里查事件，查不到直接报错；查到了就<strong>用事件里的真实字段</strong>填记录
+（<code>source_frame</code>、<code>reading</code>、<code>object_id</code> 全部反查），并用 <code>event_id|step_id</code> 作为幂等键。</p>
+<p>这段逻辑只有几行，但消灭了整类问题：<strong>模型幻觉出一条"读数 99，帧 abc.jpg"的记录是不可能的</strong>。</p>
+<blockquote>
+<p><strong>类比：报销单系统。</strong> 你只要填"行程编号"，金额和发票照片由系统从订单里自动带出，不给你手填的机会。</p>
+</blockquote>
+<p><strong>幂等</strong>：<code>dedupe_key = event_id|step_id</code> 是 SQLite 唯一索引。同一事件同一步骤重复写，返回 <code>deduped=true</code> 和原记录，不会产生两行台账。</p>
+<h3 id="65-llm-循环">6.5 LLM 循环</h3>
+<p>循环骨架很短：把 system prompt、事件、会话上下文、规划建议组成 messages，最多跑 <code>max_steps=8</code> 轮；每一轮把模型的 tool_calls 逐个执行，把结果以 <code>role="tool"</code> 追加回 messages；模型不再要求调用工具时结束。</p>
+<p>一个事件通常 1–3 轮：第 1 轮并发发出"校验顺序 + 校验读数"；第 2 轮写记录并推进步骤；第 3 轮给结束语。实测单事件 2.0–3.9 秒。</p>
+<h3 id="66-规则回退">6.6 规则回退</h3>
+<blockquote>
+<p><strong>类比：书记员请假，代理书记员照着模板继续写。</strong></p>
+</blockquote>
+<p>逻辑只有一层 try/except：LLM 模式下抛 <code>LLMError</code>（没 key、超时、429/5xx 重试后仍失败）且允许回退时，改用规则 Agent 跑完，并把状态标成 <code>fallback_rules</code>。运行记录里一眼能看出这条记录不是 LLM 写的。</p>
+<h3 id="67-安全网保证每条事件都有台账">6.7 安全网：保证"每条事件都有台账"</h3>
+<p>Agent 回合结束后无条件检查一次：该事件有没有记录？没有就补一条，summary 前缀写"自动补录："；anomaly 有没有告警？没有就补一条 critical。补写也会写进 <code>agent_steps</code>，明确标注 <code>safety net</code>。</p>
+<p>无论 LLM 返回什么、是否报错，<strong>每条事件最终至少有一条记录</strong>；anomaly 最终至少有一条告警。
+这不是为了"掩盖失败"，而是为了让审计链不断裂。</p>
+<hr />
+<h2 id="7-第-5-层存储与追溯-每本台账钉一张照片">7. 第 5 层：存储与追溯 —— 每本台账钉一张照片</h2>
+<h3 id="71-数据表">7.1 数据表</h3>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>内容</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>events</code></td>
+<td>事件</td>
+<td><code>event_id</code>, <code>source_frame</code>, <code>session_id</code>, <code>status</code></td>
+</tr>
+<tr>
+<td><code>records</code></td>
+<td>实验记录</td>
+<td><code>event_id</code>, <code>step_id</code>, <code>source_frame</code>, <code>agent_run_id</code>, <strong><code>dedupe_key</code> 唯一</strong></td>
+</tr>
+<tr>
+<td><code>pending</code></td>
+<td>低置信度候选</td>
+<td><code>kind</code>, <code>reason</code>, <code>payload</code>（草稿事件）</td>
+</tr>
+<tr>
+<td><code>alerts</code></td>
+<td>告警</td>
+<td><code>event_id</code>, <code>severity</code>, <code>message</code></td>
+</tr>
+<tr>
+<td><code>agent_runs</code> / <code>agent_steps</code></td>
+<td>Agent 轨迹</td>
+<td>每次工具调用的参数、结果、耗时</td>
+</tr>
+<tr>
+<td><code>sessions</code> / <code>step_state</code></td>
+<td>会话与 SOP 进度</td>
+<td><code>progress:&lt;experiment&gt;</code> 跨会话保留</td>
+</tr>
+<tr>
+<td><code>frames</code></td>
+<td>已落盘帧索引</td>
+<td><code>frame_id</code> → 文件路径</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-帧不是全存是按需存">7.2 帧不是全存，是按需存</h3>
+<blockquote>
+<p><strong>类比：监控录像不会永远保留，但"事故片段"要永久保留。</strong></p>
+</blockquote>
+<p>7×24 摄像头一天几十万帧，全存会撑爆磁盘。<code>FrameStore</code> 用内存环形缓冲（默认 240 帧）保住最近画面，
+只有<strong>被事件或待确认项引用</strong>时才写 JPEG。所以磁盘上永远只有"被引用过的那些帧"，数量级等于事件数，
+而不是帧数。记录里存的是 <code>frame_id</code>，取图时先查缓冲、再查数据库索引，找不到就是这帧从未被引用。</p>
+<h3 id="73-追溯链一条命令回到原始画面">7.3 追溯链：一条命令回到原始画面</h3>
+<div class="codehilite"><pre><span></span><code>ExperimentRecord.record_id
+        │ event_id
+        ▼
+LabEvent { ... source_frame: "demo-00098" }
+        │
+        ▼
+data/frames/demo-00098.jpg
+        │
+        ▼
+GET /api/records/{record_id}/trace
+  → {record, event, frame{url}, agent_runs, trace_chain: ["record","event","frame"]}
+</code></pre></div>
+
+<blockquote>
+<p><strong>类比：每张发票订着一张当时的收银台照片。</strong> 财务不用调视频，看照片就能确认"这笔账是不是在那台机器上发生的"。</p>
+</blockquote>
+<hr />
+<h2 id="8-完整走一遍读数-72-的真实旅程">8. 完整走一遍：读数 7.2 的真实旅程</h2>
+<p>以真实运行数据为例（<code>deepseek-flash</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>真实内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入帧</td>
+<td><code>demo-00098</code>, t=9.8s</td>
+</tr>
+<tr>
+<td>检测</td>
+<td>instrument 0.99 <code>[247,55,455,235]</code>；actor 0.9593 <code>[390,73,476,275]</code></td>
+</tr>
+<tr>
+<td>显示区</td>
+<td><code>[290.4, 148.48, 411.6, 207.64]</code></td>
+</tr>
+<tr>
+<td>OCR</td>
+<td><code>"7.2"</code>，置信度 0.9431</td>
+</tr>
+<tr>
+<td>稳定化</td>
+<td>连续 3 个样本（0.9s 窗口）一致 → 稳定值 7.2</td>
+</tr>
+<tr>
+<td>事件</td>
+<td><code>reading_change</code>，<code>event_id=evt-34e70dd8191f</code>，<code>previous_reading=3.5</code></td>
+</tr>
+<tr>
+<td>LLM 第 1 轮</td>
+<td>并发调用 <code>validate_step_order(S2)</code> + <code>validate_reading(S2, 7.2)</code></td>
+</tr>
+<tr>
+<td>工具返回</td>
+<td><code>allowed=true</code>；<code>checked=false</code>（S2 无期望范围）</td>
+</tr>
+<tr>
+<td>LLM 第 2 轮</td>
+<td><code>write_experiment_record</code> + <code>advance_sop_step(S2)</code></td>
+</tr>
+<tr>
+<td>记录</td>
+<td><code>rec-311db1546459</code>，<code>source_frame=demo-00098</code>，<code>step_id=S2</code></td>
+</tr>
+<tr>
+<td>SOP</td>
+<td><code>completed=["S1","S2"]</code>，<code>next=S3</code></td>
+</tr>
+<tr>
+<td>最终答复</td>
+<td>"已记录 evt-34e70dd8191f：instrument-1 读数由 3.5 mL 变为 7.2 mL，S2 无期望范围校验通过并已完成，下一步进入 S3 开始滴定。"</td>
+</tr>
+</tbody>
+</table>
+<p>对应原始画面（半透明橙色是操作者，显示区读数 7.2）：</p>
+<p><img alt="demo-00098 原始帧" src="examples/demo-00098.jpg" /></p>
+<blockquote>
+<p>这张图就是 <code>data/frames/demo-00098.jpg</code>，也是 <code>/api/records/rec-311db1546459/trace</code> 返回的那一帧。</p>
+</blockquote>
+<h3 id="81-异常链路同一-demo-的-152">8.1 异常链路（同一 Demo 的 15.2）</h3>
+<div class="codehilite"><pre><span></span><code>事件:     {"type": "anomaly", "reading": 15.2, "source_frame": "demo-00116"}
+工具:     raise_alert(severity="critical")  +  write_experiment_record(...)
+告警:     异常读数 15.2 超出允许范围 [0.0, 14.0]
+SOP:      completed=["S1","S2","S3"], next="S4"   ← 超限，S4 拒绝推进
+</code></pre></div>
+
+<p><strong>为什么超限就不推进？</strong> 因为 S4 是"到达终点"，期望范围 3.0–14.0。读数 15.2 意味着终点判定不可信（可能过量滴定），此时推进步骤会把错误固化进流程。</p>
+<hr />
+<h2 id="9-数据集训练集验证集测试集到底是什么">9. 数据集：训练集、验证集、测试集到底是什么</h2>
+<h3 id="91-先厘清四个概念最容易被混用">9.1 先厘清四个概念（最容易被混用）</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用</th>
+<th>一句话判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>训练集</strong> train</td>
+<td>更新模型参数</td>
+<td>模型"看过"它，并因此改变了权重</td>
+</tr>
+<tr>
+<td><strong>验证集</strong> validation / dev</td>
+<td>调超参数、选阈值、挑模型</td>
+<td>人根据它的结果<strong>做决定</strong></td>
+</tr>
+<tr>
+<td><strong>测试集</strong> test</td>
+<td>最终一次的客观评估</td>
+<td><strong>绝不</strong>参与任何决策，只报数</td>
+</tr>
+<tr>
+<td><strong>留出集</strong> holdout</td>
+<td>同测试集，强调"锁起来"</td>
+<td>事先划出、期间不碰</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>类比：考试。</strong> 课本例题是训练集，章节练习用来调节你的复习策略（验证集），期末卷是测试集。
+如果期末卷提前泄露给你，考 100 分不代表你学会了——这叫<strong>数据泄漏（leakage）</strong>。</p>
+</blockquote>
+<p><strong>为什么必须有测试集？</strong> 因为"模型/规则见过什么"和"没见过什么"是两回事。用调参时看过的数据报指标，
+分数只会越来越高，但那是<strong>过拟合</strong>，不是能力。</p>
+<p>常见比例：<code>70/15/15</code> 或 <code>80/10/10</code>；数据少时用 <strong>k 折交叉验证</strong>（轮流把一份当验证集，跑 k 次取平均）。</p>
+<p><strong>事件检测场景有一个特殊约束</strong>：划分必须<strong>按场景（scenario）分组</strong>，不能按帧随机分。
+因为同一段视频里的相邻帧几乎一样，随机分帧会让测试集里混进"训练时刚见过的画面"，
+指标虚高。这叫 <strong>grouped split（按组划分）</strong>。</p>
+<h3 id="92-这个项目其实没有训练所以也没有训练集">9.2 这个项目其实<strong>没有训练</strong>——所以也没有训练集</h3>
+<p>这一点必须说清楚，否则很容易误读 100% 的含义：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>是否需要训练</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则状态机（事件层）</td>
+<td>否，人工设阈值</td>
+<td>阈值在 <code>configs/default.yaml</code></td>
+</tr>
+<tr>
+<td>LLM Agent</td>
+<td>否，靠 prompt + 工具</td>
+<td>用的是现成 <code>deepseek-flash</code></td>
+</tr>
+<tr>
+<td>离线检测/OCR 后端</td>
+<td>否，颜色/模板匹配</td>
+<td>零训练</td>
+</tr>
+<tr>
+<td><strong>生产检测器（YOLO11）</strong></td>
+<td><strong>是</strong></td>
+<td>代码已接好，<strong>没有训练脚本，也没有权重</strong></td>
+</tr>
+<tr>
+<td><strong>生产 OCR（PaddleOCR）</strong></td>
+<td>可选微调</td>
+<td>用官方预训练权重</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <code>data/eval/annotations.jsonl</code> <strong>不是训练集，它是测试集（评测集）</strong>。
+项目里唯一"被数据影响"的参数，是我手工调的阈值（<code>stable_samples</code>、<code>min_confidence</code>、窗口时长等）——
+那些阈值是在 Demo 场景上看着调的，严格说这 100 个场景对阈值而言属于<strong>验证集</strong>。</p>
+<p><strong>这里存在一个真实的缺口</strong>：仓库里没有 <code>train/val/test</code> 三份文件，也没有划分脚本。
+原因是当前没有被梯度更新的模型。如果将来引入学习型组件（步骤分类器、微调检测器），
+就必须先补上划分纪律，否则指标没有意义。</p>
+<h3 id="93-现有的标注集长什么样">9.3 现有的标注集长什么样</h3>
+<p>先看一个真实生成的场景（<code>python scripts/show_scenario.py --seed 105 --occluded</code>）：</p>
+<p><img alt="一个合成场景的时间切片" src="examples/scenario-preview.png" /></p>
+<p>八格是同一个场景在 8 个关键时刻的切片。蓝框是仪器、黄框是被 OCR 的显示区，
+红色边框表示显示区被手挡住（系统此时<strong>不读</strong>，而不是读成 0）：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>画面</th>
+<th>标注事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t=0.4s</td>
+<td>无人，读数 0.0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>t=1.9s</td>
+<td>人到位</td>
+<td><code>session_start</code></td>
+</tr>
+<tr>
+<td>t=4.5s</td>
+<td>读数变 3.0</td>
+<td><code>reading_change</code></td>
+</tr>
+<tr>
+<td>t=6.9s</td>
+<td>人离开 1.2s 后</td>
+<td><code>session_end</code></td>
+</tr>
+<tr>
+<td>t=8.9s</td>
+<td>再次操作</td>
+<td><code>session_start</code></td>
+</tr>
+<tr>
+<td>t=9.8s</td>
+<td>手遮挡，读数跳到 15.2</td>
+<td><code>reading_change</code> + <code>anomaly</code>（标 <code>occluded: true</code>）</td>
+</tr>
+<tr>
+<td>t=10.2s</td>
+<td>仍在遮挡中</td>
+<td>系统按兵不动</td>
+</tr>
+<tr>
+<td>t=13.4s</td>
+<td>手移开，读数 15.2 稳定</td>
+<td><code>session_end</code></td>
+</tr>
+</tbody>
+</table>
+<p>对应的标注 JSON 正是这样（注意 <code>window</code> 给遮挡事件留了更长的匹配窗口）：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_start"</span><span class="p">,</span><span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.57</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">1.37</span><span class="p">,</span><span class="w"> </span><span class="mf">2.77</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w">  </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading_change"</span><span class="p">,</span><span class="w"> </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.1</span><span class="p">,</span><span class="w">   </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">3.9</span><span class="p">,</span><span class="w"> </span><span class="mf">5.9</span><span class="p">],</span><span class="w">    </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w">  </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_end"</span><span class="p">,</span><span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.74</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">5.94</span><span class="p">,</span><span class="w"> </span><span class="mf">8.04</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w">  </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_start"</span><span class="p">,</span><span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">8.55</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">8.35</span><span class="p">,</span><span class="w"> </span><span class="mf">9.75</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w">  </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"anomaly"</span><span class="p">,</span><span class="w">        </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">9.78</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">9.58</span><span class="p">,</span><span class="w"> </span><span class="mf">12.18</span><span class="p">],</span><span class="w"> </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading_change"</span><span class="p">,</span><span class="w"> </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">9.78</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">9.58</span><span class="p">,</span><span class="w"> </span><span class="mf">12.18</span><span class="p">],</span><span class="w"> </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_end"</span><span class="p">,</span><span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">13.23</span><span class="p">,</span><span class="w"> </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">12.43</span><span class="p">,</span><span class="w"> </span><span class="mf">14.53</span><span class="p">],</span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</code></pre></div>
+
+<p>文件 <code>data/eval/annotations.jsonl</code>：首行元信息 + 每行一个场景。<strong>100 个场景，414 个标注事件</strong>。</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"labsynthetic-events-v1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">20260101</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded_scenarios"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"scenario_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eval-001"</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">20260102</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"fps"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mf">14.71</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"detector_dropouts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">124</span><span class="p">,</span><span class="w"> </span><span class="mi">125</span><span class="p">,</span><span class="w"> </span><span class="mi">126</span><span class="p">,</span><span class="w"> </span><span class="mi">127</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"events"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">   </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_start"</span><span class="p">,</span><span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.35</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">1.15</span><span class="p">,</span><span class="w"> </span><span class="mf">2.55</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">   </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading_change"</span><span class="p">,</span><span class="w"> </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.03</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">3.83</span><span class="p">,</span><span class="w"> </span><span class="mf">5.83</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">   </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session_end"</span><span class="p">,</span><span class="w">    </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.36</span><span class="p">,</span><span class="w">  </span><span class="nt">"window"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">5.56</span><span class="p">,</span><span class="w"> </span><span class="mf">7.66</span><span class="p">],</span><span class="w">  </span><span class="nt">"reading"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"occluded"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="w"> </span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"spec"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}}</span><span class="w">   </span><span class="c1">// 完整场景定义：读数序列、操作区间、遮挡窗口、丢帧、噪声、模糊</span>
+</code></pre></div>
+
+<p>每条标注给四样东西：</p>
+<ol>
+<li><code>type</code> —— 事件类型，决定怎么匹配；</li>
+<li><code>t</code> —— <strong>物理</strong>发生时刻（读数真正变化的那一瞬间，不是检测到的那一帧）；</li>
+<li><code>window</code> —— 允许的匹配窗口，容纳"稳定化需要 3 个样本"这类必然延迟；</li>
+<li><code>reading</code> / <code>occluded</code> —— 期望读数和该事件是否处于遮挡中。</li>
+</ol>
+<p>各类型数量：</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th style="text-align: right;">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_start</code></td>
+<td style="text-align: right;">136</td>
+</tr>
+<tr>
+<td><code>session_end</code></td>
+<td style="text-align: right;">136</td>
+</tr>
+<tr>
+<td><code>reading_change</code></td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td><code>anomaly</code></td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+<p>场景里刻意注入了三类困难，对应三种真实失败模式：</p>
+<ul>
+<li><strong>20 个场景</strong>（20%）在读数变更时用手遮挡显示区 → 测"会不会编造读数"；</li>
+<li><strong>检测丢帧</strong>（连续 2–4 帧仪器/人完全检测不到）→ 测跟踪与状态机的鲁棒性；</li>
+<li><strong>OCR 空帧</strong>（显示区全黑）→ 测稳定器会不会把空值当成 0。</li>
+</ul>
+<h3 id="94-如果要做训练需要准备什么">9.4 如果要做训练，需要准备什么</h3>
+<p>以下是为将来预留的说明，<strong>当前仓库没有实现</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>数据</th>
+<th>标注量级（经验值）</th>
+<th>划分方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仪器/人员检测</td>
+<td>真实实验室帧</td>
+<td>每类 500–2000 个框</td>
+<td>按<strong>机位+日期</strong>分组，避免同段视频跨集</td>
+</tr>
+<tr>
+<td>数字显示 OCR</td>
+<td>显示区裁剪图</td>
+<td>读数覆盖全量程，每值 20+ 张</td>
+<td>按<strong>仪器型号</strong>分组，留一个型号做测试</td>
+</tr>
+<tr>
+<td>SOP 步骤分类</td>
+<td>视频片段 + 步骤标签</td>
+<td>每步 100+ 段</td>
+<td>按<strong>操作者</strong>分组（防"认人"而非"认动作"）</td>
+</tr>
+<tr>
+<td>端到端事件</td>
+<td>视频 + 事件边界</td>
+<td>与现有 100 场景同量级起</td>
+<td>按<strong>场景</strong>分组</td>
+</tr>
+</tbody>
+</table>
+<p>划分纪律（三条硬规矩）：</p>
+<ol>
+<li><strong>先划分，再调参</strong>。看过测试集结果后做任何决策，测试集就作废了，必须重新留一份；</li>
+<li><strong>按组划分，不按帧</strong>（见 9.1）；</li>
+<li><strong>测试集只跑一次</strong>，结果写进报告，之后只做回归对比。</li>
+</ol>
+<p>小样本时的替代方案：<strong>k 折交叉验证</strong> + 固定随机种子，报告均值与标准差，而不是单次分数。</p>
+<h3 id="95-匹配规则事件是有时间的离散点不能直接算准确率">9.5 匹配规则（事件是"有时间的离散点"，不能直接算准确率）</h3>
+<p>对每条标注，在同类型、未被使用的预测里找落在 <code>window</code> 内的，取时间最接近的一条，一对一匹配。
+窗口外算漏检（FN），没被匹配的预测算误报（FP）。</p>
+<p>为什么不能只看"总分对/总分错"？因为事件有<strong>时间容差</strong>：早 0.3 秒和晚 0.3 秒都是对的；
+而漏掉一个、多报一个，是两个不同的错误。所以用 TP / FP / FN 三个量：</p>
+<ul>
+<li><code>precision = TP / (TP + FP)</code>：报出来的事件里，有多少是真的；</li>
+<li><code>recall = TP / (TP + FN)</code>：真事件里，有多少被报出来了；</li>
+<li><code>F1</code>：两者的调和平均。</li>
+</ul>
+<p>延迟 = 预测时刻 − 标注时刻，锚定<strong>物理变化时刻</strong>，所以能真实反映"系统多久才确认"（含稳定化等待）。</p>
+<h3 id="96-结果">9.6 结果</h3>
+<p><strong>开发集</strong>（<code>data/eval/annotations.jsonl</code>，seed 20260101，414 事件）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事件 precision / recall / F1</td>
+<td>100% / 100% / 100%（414/414）</td>
+</tr>
+<tr>
+<td><code>reading_change</code></td>
+<td>128/128，平均延迟 0.92s，p95 1.58s</td>
+</tr>
+<tr>
+<td><code>session_start</code></td>
+<td>136/136，平均延迟 0.26s</td>
+</tr>
+<tr>
+<td><code>session_end</code></td>
+<td>136/136，平均延迟 0.02s</td>
+</tr>
+<tr>
+<td><code>anomaly</code></td>
+<td>14/14，平均延迟 0.97s</td>
+</tr>
+<tr>
+<td>事件读数准确率</td>
+<td>100%（142 个读数）</td>
+</tr>
+<tr>
+<td>可见帧 OCR 准确率</td>
+<td>100%（3,709 帧）</td>
+</tr>
+<tr>
+<td>遮挡 recall</td>
+<td>100%（23/23）</td>
+</tr>
+<tr>
+<td>帧处理耗时</td>
+<td>1.26 ms/帧（CPU）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>留出集</strong>（换种子 90909090 新生成 100 场景，442 事件，此前从未用于任何调参）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事件 precision / recall / F1</td>
+<td>100% / 100% / 100%（442/442）</td>
+</tr>
+<tr>
+<td><code>reading_change</code></td>
+<td>139/139，平均延迟 0.89s</td>
+</tr>
+<tr>
+<td><code>session_start</code></td>
+<td>144/144，平均延迟 0.27s</td>
+</tr>
+<tr>
+<td><code>session_end</code></td>
+<td>144/144，平均延迟 0.02s</td>
+</tr>
+<tr>
+<td><code>anomaly</code></td>
+<td>15/15，平均延迟 0.91s</td>
+</tr>
+<tr>
+<td>事件读数准确率</td>
+<td>100%（154 个读数）</td>
+</tr>
+<tr>
+<td>可见帧 OCR 准确率</td>
+<td>100%（3,795 帧）</td>
+</tr>
+<tr>
+<td>遮挡 recall</td>
+<td>100%（23/23）</td>
+</tr>
+<tr>
+<td>帧处理耗时</td>
+<td>1.43 ms/帧</td>
+</tr>
+</tbody>
+</table>
+<p>两套数字几乎一致，说明结果不是"记住了这 100 个场景"，而是规则本身在同分布数据上稳定。</p>
+<h3 id="97-必须说清楚的三点否则-100-会被误读">9.7 必须说清楚的三点（否则 100% 会被误读）</h3>
+<p><strong>第一，这是"同分布留出"，不是真实泛化。</strong>
+两套数据都由同一个生成器产生，只是随机种子不同。它能排除"调参调到过拟合这 100 个场景"，
+但排除不了"合成世界与真实实验室的差距"。</p>
+<p><strong>第二，存在域泄漏（domain leakage）。</strong>
+离线检测器用颜色标记、OCR 用同一套字体模板渲染——<strong>生成画面的代码和识别画面的代码共享假设</strong>。
+这正是 100% 这么漂亮的原因，也说明它<strong>无法代表真实摄像头精度</strong>。生产环境要装
+<code>requirements-vision.txt</code>（YOLO11 + ByteTrack + PaddleOCR），再在真实标注上重跑 <code>labscribe eval</code>。
+报告里记录了当时用的后端（<code>system.detector/tracker/ocr</code>），一眼能看出是离线还是生产。</p>
+<p><strong>第三，Agent 完全没有被这套评测覆盖。</strong>
+上面的指标只评"视觉 + 事件层"。LLM 写记录的<strong>正确性</strong>（措辞是否准确、步骤归属是否对、
+有没有幻觉）不在这个基准里。这是一个明确的缺口，补法见第 10 章。</p>
+<h3 id="98-数据来源的性质自己出卷自己批卷">9.8 数据来源的性质：自己出卷、自己批卷</h3>
+<p>必须说清楚：<strong>没人打分，打分是代码算的；标注也是代码生成的。</strong></p>
+<div class="codehilite"><pre><span></span><code>synthetic.py  _ground_truth()   生成场景时从"剧本"推出标准答案
+        │
+harness.py    run_scenario()    系统盲跑，产出预测
+        │
+harness.py    _match_scenario() 按类型 + 时间窗口一对一配对
+        │
+harness.py    metrics()         TP/FP/FN → precision / recall / F1
+</code></pre></div>
+
+<p>出题（<code>make_scenario</code>）、答案（<code>_ground_truth</code>）、评分器（<code>_match_scenario</code>）、
+被测系统（<code>pipeline</code> + <code>state_machine</code>）四者共享同一套假设：颜色标记、同一字体模板、
+同样的时间常数。所以 100% 是<strong>逻辑自洽的证据</strong>，不是真实能力的证据。</p>
+<blockquote>
+<p><strong>类比：自己出卷、自己写答案、自己批卷。</strong> 考 100 分毫不意外；真正有说服力的是拿别人出的卷子考。</p>
+</blockquote>
+<p>怎么拿到"别人出的卷子"，见下一章。</p>
+<hr />
+<h2 id="10-生产环境下的数据策略">10. 生产环境下的数据策略</h2>
+<p>合成数据只能证明逻辑正确。要回答"在真实实验室里能不能用"，必须换真实数据。
+这里有三条路，按<strong>投入成本从低到高</strong>排列，建议按顺序都走一遍。</p>
+<h3 id="101-策略一真实视频-人工标注事件边界">10.1 策略一：真实视频 + 人工标注事件边界</h3>
+<p><strong>做法</strong>：录真实实验室视频，由熟悉流程的人标出事件边界，导出成与合成集同格式的 JSONL，
+直接用现有的 eval 跑。</p>
+<div class="codehilite"><pre><span></span><code>{"scenario_id": "labA-2026-11-20-titration-01", "seed": 0, "occluded": false,
+ "fps": 25, "duration": 183.4,
+ "video": "data/real/labA-2026-11-20.mp4",
+ "detector_dropouts": [],
+ "events": [
+   {"type": "session_start",  "t": 12.4,  "window": [11.9, 14.4], "reading": 0.0,  "occluded": false},
+   {"type": "reading_change", "t": 48.7,  "window": [47.7, 51.7], "reading": 3.5,  "occluded": false}
+ ],
+ "spec": {}}
+</code></pre></div>
+
+<p>标注纪律（否则指标没有意义）：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>按视频/机位/日期分组划分</strong>，不要按帧</td>
+<td>同一段视频的相邻帧高度相似，按帧分会让测试集偷看训练集</td>
+</tr>
+<tr>
+<td>测试视频选<strong>不同操作者、不同光照、不同仪器型号</strong></td>
+<td>这才是"泛化"，同条件重复只是"记忆"</td>
+</tr>
+<tr>
+<td><code>window</code> 按业务可接受延迟设定，不要为了好看放宽</td>
+<td>窗口越宽指标越好看，但延迟承诺会失真</td>
+</tr>
+<tr>
+<td>标注时<strong>只看画面</strong>，不看系统输出</td>
+<td>否则会不自觉地把系统的错误当成标准答案</td>
+</tr>
+<tr>
+<td>至少两人独立标注，算 <strong>一致性（Cohen's κ）</strong></td>
+<td>连人都标不一致的地方，机器错了情有可原</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代价</strong>：一条 3 分钟视频人工标注约 20–40 分钟；想覆盖 20 种场景，需要 1–2 人周。</p>
+<p><strong>半自动做法（推荐）</strong>：用系统先跑一遍，导出它的预测，让人<strong>只修正、不从零标</strong>。
+这叫 <strong>model-assisted annotation</strong>，通常能省 50–70% 时间，代价是要防止"人跟着系统走"的确认偏差——
+所以每位标注员必须抽查 10% 的帧<strong>独立重标</strong>，用来估计偏差。</p>
+<p><strong>当前状态</strong>：<code>labscribe/eval/dataset.py</code> 的加载格式已兼容（多一个 <code>video</code> 字段即可），
+但 <code>harness.run_scenario</code> 目前只从合成场景取帧。要用真实视频需要补一个入口——
+这是仓库里明确<strong>尚未实现</strong>的一处。</p>
+<h3 id="102-策略二把待确认队列变成真实测试集成本最低">10.2 策略二：把待确认队列变成真实测试集（成本最低）</h3>
+<p>系统里已经有一个<strong>免费的真实标注来源</strong>——<code>pending</code> 队列。</p>
+<div class="codehilite"><pre><span></span><code>pending.status = confirmed  →  操作员认为"这里应该有一个事件"   → 真值（TP 来源）
+pending.status = rejected   →  操作员认为"这里不该有事件"       → 误报证据（FP 来源）
+</code></pre></div>
+
+<p>这不是"顺便"用一下：它是<strong>唯一由真人做出的判断</strong>，比任何自己生成的标注都可信。
+落地只需导出成 JSONL：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">python</span> <span class="n">-m</span> <span class="n">labscribe</span> <span class="n">pending</span> <span class="p">-</span><span class="n">-status</span> <span class="n">confirmed</span>   <span class="c"># 已确认</span>
+<span class="n">python</span> <span class="n">-m</span> <span class="n">labscribe</span> <span class="n">pending</span> <span class="p">-</span><span class="n">-status</span> <span class="n">rejected</span>    <span class="c"># 已否决</span>
+</code></pre></div>
+
+<p>导出字段映射：</p>
+<table>
+<thead>
+<tr>
+<th>pending 字段</th>
+<th>标注字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>events[].type</code></td>
+<td>候选事件类型</td>
+</tr>
+<tr>
+<td><code>draft_event.ts</code></td>
+<td><code>events[].t</code></td>
+<td>事件时刻</td>
+</tr>
+<tr>
+<td><code>draft_event.reading</code></td>
+<td><code>events[].reading</code></td>
+<td>候选读数</td>
+</tr>
+<tr>
+<td><code>draft_event.object_id</code></td>
+<td><code>events[].object_id</code></td>
+<td>仪器</td>
+</tr>
+<tr>
+<td><code>source_frame</code></td>
+<td>证据帧</td>
+<td>保留了原始画面，可直接复核</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>confirmed</code> / <code>rejected</code></td>
+<td>决定计入真值还是误报</td>
+</tr>
+</tbody>
+</table>
+<p>注意两个陷阱：</p>
+<ol>
+<li><strong>选择性偏差</strong>：pending 只收低置信度样本，不代表整体分布。用它算出的数字应报告为
+   "<strong>低置信度子集上的指标</strong>"，不能直接当全局精度；</li>
+<li><strong>确认偏差</strong>：如果操作员倾向于点"确认"，<code>rejected</code> 会偏少，precision 会被高估。
+   应对方法是定期让操作员<strong>盲审</strong>一批系统判为"高置信度已确认"的事件，统计其中错的比例。</li>
+</ol>
+<p><strong>当前状态</strong>：数据和表结构都已具备，缺一个 <code>labscribe export-pending</code> 命令（约 40 行）。
+这是三条路里<strong>性价比最高的一条</strong>，建议优先补。</p>
+<h3 id="103-策略三换生产后端后重跑">10.3 策略三：换生产后端后重跑</h3>
+<p>前两条解决"数据从哪来"，这条解决"识别器是否够强"。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">python</span> <span class="n">-m</span> <span class="n">pip</span> <span class="n">install</span> <span class="n">-r</span> <span class="n">requirements-vision</span><span class="p">.</span><span class="n">txt</span>   <span class="c"># YOLO11 + ByteTrack + PaddleOCR</span>
+<span class="n">python</span> <span class="n">-m</span> <span class="n">labscribe</span> <span class="n">eval</span> <span class="p">-</span><span class="n">-dataset</span> <span class="n">data</span><span class="p">/</span><span class="n">real</span><span class="p">/</span><span class="n">labA</span><span class="p">.</span><span class="n">jsonl</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="nt">vision</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">detector</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">yolo11</span>
+<span class="w">  </span><span class="nt">detector_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">weights/lab_instruments.pt</span>
+<span class="w">  </span><span class="nt">tracker</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bytetrack</span>
+<span class="w">  </span><span class="nt">ocr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paddle</span>
+<span class="w">  </span><span class="nt">class_map</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> person</span><span class="p">:</span><span class="w"> </span><span class="nv">actor</span><span class="p p-Indicator">,</span><span class="nt"> titrator</span><span class="p">:</span><span class="w"> </span><span class="nv">instrument</span><span class="p p-Indicator">,</span><span class="nt"> spectrophotometer</span><span class="p">:</span><span class="w"> </span><span class="nv">instrument</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">object_id_map</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+</code></pre></div>
+
+<p>预期会看到的现象（先说清楚，避免误判为"改坏了"）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>变化</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事件 recall</td>
+<td><strong>下降</strong></td>
+<td>真实场景有反光、运动模糊、遮挡，检测会漏</td>
+</tr>
+<tr>
+<td>事件 precision</td>
+<td>可能下降</td>
+<td>PaddleOCR 会读出标签上的数字（如"25.0 mL"），需靠 <code>display_roi</code> 精确裁剪</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td><strong>上升</strong></td>
+<td>YOLO + Paddle 每帧 20–80ms，不再是 1.4ms</td>
+</tr>
+<tr>
+<td>遮挡 recall</td>
+<td>下降明显</td>
+<td>真实遮挡是透明/部分遮挡，bbox 覆盖率不再准确</td>
+</tr>
+</tbody>
+</table>
+<p>这些下降是<strong>正常的、也是必要的</strong>——它说明评测终于开始测量真实困难了。
+报告里 <code>system.detector/tracker/ocr</code> 会记录使用的后端，方便对比。</p>
+<p>调优顺序建议：先把 <code>display_roi</code> 标定准（收益最大），再调 <code>min_detection</code>，
+最后才考虑换模型或微调。</p>
+<h3 id="104-三条路怎么配合">10.4 三条路怎么配合</h3>
+<div class="codehilite"><pre><span></span><code>上线前                          上线中                     上线后
+   │                               │                          │
+真实视频 + 人工标注（10.1）        待确认队列盲审（10.2）      持续累积 confirmed/rejected
+   │                               │                          │
+换生产后端重跑（10.3）──── 得到可信基线 ────► 定期回归对比 ────► 真实测试集越来越厚
+   │                                                             │
+   └──────────────► 若指标不够 → 微调检测器/OCR ─────────────────┘
+</code></pre></div>
+
+<p>一句话总结：<strong>合成数据用来做 CI 回归（快、便宜、稳定），真实数据用来做验收（慢、贵、可信），
+待确认队列用来做长期监控（免费、持续、有偏差）。三者口径不同，不能混着报数。</strong></p>
+<hr />
+<h2 id="11-设计取舍-faq">11. 设计取舍 FAQ</h2>
+<p><strong>Q1：为什么不直接让 VLM 看图写记录？</strong>
+贵（每帧一次多模态调用）、慢（无法跟上 10 fps）、不稳定（同一画面不同回答）、不可复现（审计要的是确定性）。项目的做法是"轻量视觉保证事实，LLM 负责决策"。</p>
+<p><strong>Q2：为什么异常要单独一个事件，不合并进 reading_change？</strong>
+职责不同：变更描述事实，异常描述违规。合并后，"写记录"和"告警"会耦合，且无法单独统计告警准确率。</p>
+<p><strong>Q3：为什么 SOP 进度不是按 session 记？</strong>
+人离开 1.2 秒再回来，会开始一个新 session，但实验没重做。所以进度键用 <code>progress:&lt;experiment_id&gt;</code>，跨视觉会话保留（见 <code>LabTools._progress_key</code>）。</p>
+<p><strong>Q4：LLM 写重复记录怎么办？</strong>
+唯一索引 <code>(event_id, step_id)</code> + <code>INSERT OR IGNORE</code>，重复写入返回 <code>deduped=true</code> 和原记录。</p>
+<p><strong>Q5：LLM 编造读数/帧号怎么办？</strong>
+工具层只接受 <code>event_id</code>，读数和帧从数据库反查；查不到直接报错。模型没有写任意字段的自由。</p>
+<p><strong>Q6：LLM 不可用怎么办？</strong>
+自动规则回退（<code>fallback_rules</code>）+ 安全网补写。实验记录不会断，只是措辞变成模板。</p>
+<p><strong>Q7：为什么评测延迟有 0.9 秒级？</strong>
+因为稳定器要求连续 3 次 OCR 一致（10 fps × 每 3 帧一次 → 约 0.9s），加上事件匹配。这是<strong>故意的</strong>：用延迟换准确率与防抖。可调 <code>ocr_every_n_frames</code> / <code>stable_samples</code> 权衡。</p>
+<p><strong>Q8：多台仪器/多人怎么办？</strong>
+<code>object_id_map</code> 可把类别映射为固定 ID；生产环境用 track id 区分同类仪器。操作者按与仪器区域重叠面积最大者分配（当前实现，README 已列为限制）。</p>
+<p><strong>Q9：为什么不划分训练集/验证集/测试集？</strong>
+因为链路里没有被梯度更新的模型：状态机是手写阈值，LLM 是现成模型 + prompt，离线检测/OCR 是颜色与模板匹配。没有训练，就不存在"训练集"。现有 100 个场景按用途属于<strong>验证 + 测试</strong>：阈值是在 Demo 上看着调的（验证），另用新种子生成的一份留出集做最终报数（测试）。将来若引入学习型组件（步骤分类器、微调检测器），必须补上按场景分组的 train/val/test 划分，详见 9.4。</p>
+<p><strong>Q10：100% 是不是刷出来的？</strong>
+不是刷的，但有边界。它只覆盖"视觉 + 事件层"，且数据由合成器生成、识别器与渲染器共享假设（域泄漏）。它证明的是事件折叠逻辑正确、遮挡不伪造读数、阈值稳健；它<strong>不</strong>证明真实摄像头精度，也<strong>不</strong>覆盖 LLM 写记录的正确性。换新种子重新生成的留出集同样是 100%，说明不是过拟合这 100 个场景；但真实场景的指标必须用真实标注重测，见 9.7 与第 10 章。</p>
+<p><strong>Q11：怎么判断改了一个阈值后是变好还是变坏？</strong>
+先在开发集上跑（可以随便调），再在留出集上跑一次确认。只有留出集不退化才算改进。<code>reports/eval_report.json</code> 保留每次的 <code>per_scenario</code> 明细，可直接做前后对比。</p>
+<hr />
+<h2 id="12-代码地图">12. 代码地图</h2>
+<div class="codehilite"><pre><span></span><code>labscribe/
+├─ schema.py                # BBox / Detection / Frame / Observation / LabEvent / SOP / Record
+├─ config.py                # YAML + .env + 环境变量覆盖
+├─ runtime.py               # 两条线程、事件队列、生命周期
+├─ cli.py                   # simulate / run / serve / eval / trace / pending / stats
+├─ vision/
+│  ├─ synthetic.py          # 确定性合成实验场景（仪器、手、读数、遮挡、丢帧）
+│  ├─ detector.py           # MarkerDetector / Yolo11Detector
+│  ├─ tracker.py            # IoUTracker / ByteTrackTracker
+│  ├─ ocr.py                # TemplateOCR / PaddleOCRBackend
+│  ├─ stability.py          # ReadingStabilizer（防抖）
+│  ├─ pipeline.py           # 检测→跟踪→遮挡判断→节流 OCR→Observation
+│  └─ frame_source.py       # camera / video / images / synthetic
+├─ events/
+│  ├─ state_machine.py      # 连续帧 → 四类事件 + pending 候选
+│  ├─ processor.py          # 落库、帧持久化、会话、pending 确认
+│  └─ bus.py                # 进程内事件总线
+├─ agent/
+│  ├─ llm.py                # OpenAI 兼容客户端 + tool call 解析 + 重试
+│  ├─ tools.py              # 8 个工具 + JSON Schema + 门禁
+│  └─ loop.py               # LLM 循环 / 规划建议 / 规则回退 / 安全网
+├─ store/
+│  ├─ db.py                 # SQLite（events/pending/records/alerts/runs/steps）
+│  └─ frames.py             # 环形缓冲 + 按需 JPEG
+├─ eval/
+│  ├─ dataset.py            # 100 场景生成/加载
+│  └─ harness.py            # 匹配、指标、遮挡子集、报告
+└─ api/
+   ├─ app.py                # FastAPI
+   └─ static/index.html     # Dashboard
+</code></pre></div>
+
+<p>推荐阅读顺序：</p>
+<ol>
+<li><code>schema.py</code> —— 所有数据结构，先建立词汇表；</li>
+<li><code>vision/stability.py</code> + <code>vision/pipeline.py</code> —— 最早产生"可信数据"的地方；</li>
+<li><code>events/state_machine.py</code> —— 核心业务逻辑，也是最值得改的地方；</li>
+<li><code>agent/tools.py</code> —— 所有副作用与门禁；</li>
+<li><code>agent/loop.py</code> —— LLM 如何被约束；</li>
+<li><code>runtime.py</code> —— 线程与生命周期；</li>
+<li><code>eval/harness.py</code> —— 如何证明它有效。</li>
+</ol>
+<hr />
+<h2 id="13-如何扩展">13. 如何扩展</h2>
+<table>
+<thead>
+<tr>
+<th>想做的事</th>
+<th>改哪里</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换真实检测/跟踪/OCR</td>
+<td><code>configs/default.yaml</code> 的 <code>vision.detector/tracker/ocr</code></td>
+<td>装 <code>requirements-vision.txt</code>，接口不变</td>
+</tr>
+<tr>
+<td>支持新仪器</td>
+<td><code>vision.class_map</code> + <code>vision.object_id_map</code> + <code>events.limits</code></td>
+<td>仪器类别映射与读数范围</td>
+</tr>
+<tr>
+<td>换实验流程</td>
+<td>新增 <code>data/sop/*.yaml</code>，改 <code>agent.experiment_id</code></td>
+<td>步骤、指令、期望范围</td>
+</tr>
+<tr>
+<td>调整灵敏度</td>
+<td><code>events.*</code> 与 <code>vision.reading.*</code></td>
+<td>改完先在开发集跑，再到留出集确认</td>
+</tr>
+<tr>
+<td>新增评测场景</td>
+<td><code>labscribe/eval/dataset.py</code> 的 <code>make_scenario</code></td>
+<td>新种子即新数据；正式训练要按场景分组切分</td>
+</tr>
+<tr>
+<td>新增工具</td>
+<td><code>agent/tools.py</code> 的 <code>TOOL_SCHEMAS</code> + <code>_handlers</code></td>
+<td>记得在工具内部做门禁，不要信任模型参数</td>
+</tr>
+<tr>
+<td>接入真实摄像头</td>
+<td><code>python -m labscribe run --source camera --camera 0</code></td>
+<td>或 <code>source=video/images</code></td>
+</tr>
+<tr>
+<td>接入自己的 LLM</td>
+<td><code>LABSCRIBE_LLM_API_KEY</code> + <code>DEEPSEEK_BASE_URL</code> + <code>LABSCRIBE_LLM_MODEL</code></td>
+<td>兼容 OpenAI <code>/chat/completions</code></td>
+</tr>
+<tr>
+<td>对接外部系统</td>
+<td>FastAPI <code>/api/ingest</code> 注入事件；或订阅 <code>EventBus</code></td>
+<td>也可把相机/记录做成 MCP 工具（见调研）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附术语表">附：术语表</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Frame</strong></td>
+<td>一个视频帧 + 帧号 + 时间戳</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td>检测框：角色（actor/instrument）、置信度、bbox</td>
+</tr>
+<tr>
+<td><strong>Observation</strong></td>
+<td>单帧对单台仪器的汇总：是否有人、读数、是否稳定、是否遮挡</td>
+</tr>
+<tr>
+<td><strong>Stable reading</strong></td>
+<td>连续 N 个 OCR 样本一致后的读数</td>
+</tr>
+<tr>
+<td><strong>LabEvent</strong></td>
+<td>折叠后的事件，带 <code>event_id</code> 与 <code>source_frame</code></td>
+</tr>
+<tr>
+<td><strong>Pending</strong></td>
+<td>低置信度候选事件，等待人工确认</td>
+</tr>
+<tr>
+<td><strong>SOP</strong></td>
+<td>标准操作流程：有序步骤 + 每步期望读数范围</td>
+</tr>
+<tr>
+<td><strong>Evidence / source_frame</strong></td>
+<td>记录对应的原始帧，追溯唯一凭据</td>
+</tr>
+<tr>
+<td><strong>dedupe_key</strong></td>
+<td><code>event_id|step_id</code>，保证一条事件一步骤只有一条记录</td>
+</tr>
+<tr>
+<td><strong>agent_run / agent_step</strong></td>
+<td>一次 Agent 回合 / 回合中的一次工具调用</td>
+</tr>
+<tr>
+<td><strong>fallback_rules</strong></td>
+<td>LLM 失败时改用规则 Agent 的运行状态</td>
+</tr>
+<tr>
+<td><strong>训练集 Train set</strong></td>
+<td>会更新模型参数的数据；本项目当前没有（不训练模型）</td>
+</tr>
+<tr>
+<td><strong>验证集 Validation set</strong></td>
+<td>用于调阈值、选模型的开发数据</td>
+</tr>
+<tr>
+<td><strong>测试集 Test set</strong></td>
+<td>锁起来、只在最后评估一次的数据</td>
+</tr>
+<tr>
+<td><strong>留出集 Holdout</strong></td>
+<td>与测试集同义，强调事先划出、期间不碰</td>
+</tr>
+<tr>
+<td><strong>数据泄漏 Leakage</strong></td>
+<td>测试信息混进训练/调参，导致指标虚高</td>
+</tr>
+<tr>
+<td><strong>按组划分 Grouped split</strong></td>
+<td>按场景/机位/操作者分组切分，防止相邻帧跨集</td>
+</tr>
+<tr>
+<td><strong>TP / FP / FN</strong></td>
+<td>正确报出 / 误报 / 漏报</td>
+</tr>
+<tr>
+<td><strong>Precision / Recall / F1</strong></td>
+<td>报准的比例 / 找全的比例 / 两者调和平均</td>
+</tr>
+<tr>
+<td><strong>k 折交叉验证</strong></td>
+<td>数据少时轮流留一份做验证，跑 k 次取平均</td>
+</tr>
+<tr>
+<td><strong>域泄漏 Domain leakage</strong></td>
+<td>合成数据与识别器共享假设，导致分数不具真实代表性</td>
+</tr>
+<tr>
+<td><strong>Cohen's κ</strong></td>
+<td>两名标注者一致性指标，用于检验标注质量</td>
+</tr>
+<tr>
+<td><strong>model-assisted annotation</strong></td>
+<td>系统先跑一遍、人只做修正的半自动标注法</td>
+</tr>
+<tr>
+<td><strong>选择性偏差</strong></td>
+<td>只统计某类样本（如低置信度）导致的指标失真</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附二面试重点按-jd-逐条对照">附二：面试重点（按 JD 逐条对照）</h2>
+<blockquote>
+<p>这里的岗位是「AI Agent 工程实习生」，职责是<strong>把视觉识别结果转成可追溯的结构化信息，
+驱动 Agent 的工具调用与实验记录</strong>。下面的问题按 JD 四条职责分组，每条都给"考察点 → 怎么答 → 本项目对应位置"。
+回答时优先讲<strong>取舍与失败模式</strong>，而不是罗列名词——JD 明确要求"能在真实科研场景落地"。</p>
+</blockquote>
+<h3 id="jd-职责-1科研场景-ai-agent任务理解-工具调用-上下文-多步工作流">JD 职责 1：科研场景 AI Agent（任务理解 / 工具调用 / 上下文 / 多步工作流）</h3>
+<p><strong>Q1. 为什么用工具调用，而不是让 LLM 直接生成记录文本？</strong>
+考察点：是否理解"副作用必须可校验"。
+答：生成文本无法校验，工具调用有 schema，每个副作用都能在函数里做门禁。本项目里 <code>write_experiment_record</code>
+只接受 <code>event_id</code>，读数和帧从库里反查，模型没有伪造字段的自由（见 6.4）。
+代价是多一轮往返，延迟翻倍——所以按事件类型做双系统路由（见下一条）。</p>
+<p><strong>Q2. 多步工作流怎么保证不乱序？</strong>
+答：用确定性规则兜底，不靠 prompt。<code>validate_step_order</code> 返回 <code>allowed</code>，
+<code>advance_sop_step</code> 内部<strong>再校验一次</strong>，越序直接拒绝。LLM 只是"提议"，门禁是"裁决"。
+证据：Demo 里 15.2 超限时 S4 不推进，<code>completed=['S1','S2','S3']</code>，<code>next='S4'</code>。</p>
+<p><strong>Q3. 上下文怎么管理？事件一条一条来，模型怎么知道全局状态？</strong>
+答：每次回合注入三块内容：事件本身（唯一事实源）+ 会话上下文（已完成步骤、最近事件/记录）+ 规划建议（确定性代码算出的建议动作）。
+不把整段历史塞进 prompt，避免上下文膨胀与噪声。建议看 <code>get_session_context</code> 工具与 <code>_planner_advice</code>。</p>
+<p><strong>Q4. LLM 输出不稳定，怎么保证每次结果一致？</strong>
+答：三层——① 工具幂等（<code>dedupe_key = event_id|step_id</code> 唯一索引）；② 失败回退规则 Agent（<code>status=fallback_rules</code>）；③ 安全网（模型漏写也补一条带 <code>safety net</code> 标记的记录）。
+<strong>关键立场</strong>：不追求模型确定性，追求系统确定性。</p>
+<p><strong>Q5. 长流程的延迟与成本怎么控？</strong>
+答：① 事件级触发而非逐帧调用（10 fps → 约 1 事件/秒）；② 确定性规划建议减少模型试错；③ 规则可处理的走规则（这是本项目尚未做、但 JD 会追问的双系统路由）。
+诚实回答：当前 Demo 8 个事件在 LLM 模式下约 25 秒，如果要求实时，就要引入路由与事件聚批。</p>
+<h3 id="jd-职责-2计算机视觉算法检测-分割-跟踪-ocr-读数识别-行为识别">JD 职责 2：计算机视觉算法（检测 / 分割 / 跟踪 / OCR / 读数识别 / 行为识别）</h3>
+<p><strong>Q6. 检测、跟踪、OCR 你怎么串起来？失败的优先级是什么？</strong>
+答：<code>detector → tracker → display ROI → throttled OCR → 稳定器</code>。
+失败优先级非常明确：<strong>检测到仪器但没读到数</strong>是可以接受的（读数留空、等下一帧）；
+<strong>读到一个错的数</strong>不可接受（会写进实验记录）。所以遮挡时传 <code>None</code> 而不是 0（见 3.3）。</p>
+<p><strong>Q7. 仪器读数识别，怎么处理抖动和遮挡？</strong>
+答：两层。抖动用 <code>ReadingStabilizer</code>：最近 3 个样本极差 ≤ <code>0.25 + 0.01×|读数|</code> 才算稳定，且一次跃变只发一次事件。
+遮挡用 bbox 覆盖率判定（人手覆盖显示区 ≥ 30% 就不 OCR），关键设计是<strong>不伪造读数</strong>。
+这比"提高 OCR 精度"更重要——实验室记录里，一个错误的数字比一个空值危害大得多。</p>
+<p><strong>Q8. 目标跟踪 ID 漂移怎么办？小目标/遮挡后重现怎么做？</strong>
+答：生产用 ByteTrack（运动 + 低分框二次关联），离线用 IoU 匹配。
+当前项目用 <code>object_id_map</code> 把类别映射为固定 ID 规避漂移；多台同类仪器才依赖 track id。
+<strong>该主动承认的不足</strong>：真实场景的 ID switch 没有评测覆盖，需要加 ReID 或用仪器自身的显示内容做软绑定。</p>
+<p><strong>Q9. 为什么不用分割？检测框够吗？</strong>
+答：够用，因为只需要两件事：仪器框（用来裁显示区）和人框（用来判遮挡）。
+分割的收益在"精确遮挡面积"和"手-仪器交互"，代价是标注与推理成本。若遮挡判定成为瓶颈，再引入分割或 HOI 检测。</p>
+<p><strong>Q10. OCR 用什么？中文/七段数码管/反光怎么办？</strong>
+答：生产用 PaddleOCR；离线用自建模板匹配（本项目已实现，方便复现）。
+已知弱点：PaddleOCR 会读标签文字，必须靠 <code>display_roi</code> 精确裁剪；反光会导致整段失败，靠稳定器容错。
+七段数码管建议单独训练小分类器，不要硬套通用 OCR。</p>
+<p><strong>Q11. 真实实验室的评测怎么做？</strong>
+答：这条<strong>必须答得诚实</strong>。合成基准 100% 只能证明逻辑正确（自己出卷自己批卷）。
+真实评测三条路：① 真实视频人工标注（按机位/操作者分组，两人独立标算 κ）；② 用 pending 队列的 confirmed/rejected 当免费标注（注意选择性偏差）；③ 换生产后端重测。
+详见文档第 10 章。</p>
+<h3 id="jd-职责-3视觉-agent-融合结构化信息-状态判断-事件触发-记录生成">JD 职责 3：视觉 + Agent 融合（结构化信息 / 状态判断 / 事件触发 / 记录生成）</h3>
+<p><strong>Q12. 视觉结果怎么变成 Agent 能用的结构？</strong>
+答：定义 <code>Observation</code>（单帧汇总）和 <code>LabEvent</code>（离散事实）两层。
+事件带 <code>event_id</code>、<code>source_frame</code>、<code>session_id</code>、<code>confidence</code>，Agent 只消费事件，不接触像素。
+好处：输入可复现、可审计、可离线重放。</p>
+<p><strong>Q13. 事件触发怎么避免误触发/漏触发？</strong>
+答：三条时序门槛：<code>session_start</code> 要连续 N 帧；<code>session_end</code> 要人离开 1.2 秒；
+<code>reading_change</code> 要稳定值且越过容差。误报主要由低置信度引起，进 pending 队列而不是直接丢弃。</p>
+<p><strong>Q14. 可追溯性怎么落地？模型会不会编造？</strong>
+答：记录只由 <code>event_id</code> 反查 <code>source_frame</code> 与读数，模型提供不了这两个字段。
+每帧按需落盘（内存环形缓冲 240 帧），记录点击即可回看原始画面。CLI 一条命令验证：
+<code>python -m labscribe trace &lt;record_id&gt;</code>。</p>
+<p><strong>Q15. 实验状态判断（当前做到哪一步）怎么做？</strong>
+答：SOP 进度按实验持久化（<code>progress:&lt;experiment_id&gt;</code>），跨视觉会话保留——
+人离开 1.2 秒再回来是新 session，但实验没重做。
+这是一个容易答错的点：<strong>会话 ≠ 实验</strong>。</p>
+<h3 id="jd-职责-4多模态理解视觉模型-多模态大模型-业务规则处理遮挡不确定缺失">JD 职责 4：多模态理解（视觉模型 + 多模态大模型 + 业务规则，处理遮挡/不确定/缺失）</h3>
+<p><strong>Q16. 什么时候该用 VLM，什么时候不该用？</strong>
+答：不该用：逐帧理解（贵、慢、不稳定、不可复现）。
+该用：① 低置信度帧的二次判读；② 语义步骤分类（"他是在加样还是滴定"）；③ 解释性摘要。
+本项目的取舍是"轻量视觉保证事实，LLM 负责决策"，并把 VLM 预留为 pending 复核（文档 10 章）。</p>
+<p><strong>Q17. 业务规则和模型怎么分工？</strong>
+答：规则负责<strong>不可协商的约束</strong>（顺序、范围、幂等、追溯），模型负责<strong>语义判断与措辞</strong>。
+一句话：规则当门禁，模型当参谋。反过来（模型当门禁）在真实实验室里不可接受。</p>
+<p><strong>Q18. 不确定性怎么表达？</strong>
+答：不把置信度压成一个数，而是保留来源：检测置信度、OCR 置信度、是否遮挡、原始读数。
+有效置信度取 <code>min(检测, OCR)</code>——仪器看准了但数字读糊，也不能算可信。</p>
+<p><strong>Q19. 信息缺失（没读到数、画面丢失、模型超时）怎么处理？</strong>
+答：分三类。没读到数 → 事件照发但 <code>reading=null</code>，记录里写"无稳定读数"；
+画面缺失 → 该帧不产生观测，不推断；模型超时 → 规则回退 + 安全网补记录。
+原则：<strong>宁可少写，不可写错</strong>。</p>
+<p><strong>Q20. 如果要做端到端多模态（VLA 思路），你会怎么改？</strong>
+答：这正是值得展示判断力的问题。答法：
+① 现在的动作空间是符号化的（工具调用），换连续动作没有对应物；
+② 但可借鉴 VLA 的三件事——双系统路由、动作分块（事件聚批）、提议/授权分离；
+③ 真正的端到端需要可执行技能库 + affordance 打分 + 安全门禁，且必须有人类兜底。
+（这段可参考 <code>docs/related-work.md</code> 与 VLA 对照。）</p>
+<h3 id="高频追问与陷阱题">高频追问与"陷阱题"</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>一句话答法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你的 100% 可信吗？</td>
+<td>不可信为真实精度；它证明逻辑正确。换真实标注重测会掉，这是预期的。</td>
+</tr>
+<tr>
+<td>为什么不用一个 VLM 端到端？</td>
+<td>逐帧多模态调用贵、慢、不稳定、不可复现；审计要的是确定性。</td>
+</tr>
+<tr>
+<td>模型幻觉怎么办？</td>
+<td>不让它提供可伪造字段；<code>event_id</code> 反查；幂等键；安全网。</td>
+</tr>
+<tr>
+<td>LLM 挂了怎么办？</td>
+<td>规则回退 + 状态标记 <code>fallback_rules</code>，记录不断。</td>
+</tr>
+<tr>
+<td>多人多仪器怎么办？</td>
+<td>当前按重叠面积分配操作者，同类仪器靠 track id；这是已知限制。</td>
+</tr>
+<tr>
+<td>延迟多少？</td>
+<td>帧处理 1.4ms；事件延迟 0.2–0.9s；LLM 回合 2–4s。分开报，不能混。</td>
+</tr>
+<tr>
+<td>为什么读数是空而不是 0？</td>
+<td>遮挡时"没看见"≠"看到 0"，写 0 是伪造。</td>
+</tr>
+<tr>
+<td>怎么证明不是过拟合？</td>
+<td>换种子重新生成留出集，442 事件仍全中；但这只排除同分布过拟合。</td>
+</tr>
+<tr>
+<td>最难的部分是什么？</td>
+<td>不是模型，是"什么时候不该相信观测"——稳定化、遮挡、置信度取 min。</td>
+</tr>
+<tr>
+<td>如果只能改一处，你改哪？</td>
+<td>双系统路由（延迟降 2/3）+ pending 当真实测试集（指标变可信），都只需几十行。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="建议的现场演示顺序10-分钟">建议的现场演示顺序（10 分钟）</h3>
+<div class="codehilite"><pre><span></span><code>1. python -m labscribe simulate --agent rules        规则链路，8 事件 / 8 记录 / 1 告警
+2. python -m labscribe trace &lt;record_id&gt;             记录 → 事件 → 原始帧
+3. python -m labscribe serve                          Dashboard：事件流、待确认、Agent 轨迹
+4. python -m labscribe eval --limit 10               指标与报告（口述 100% 的边界）
+5. 打开 docs/related-work.md                         说明你对同类方案的判断
+</code></pre></div>
+
+<p><strong>最后一句建议</strong>：面试里最有说服力的不是"我做了个 Agent"，而是
+"我知道它在什么条件下会错，以及怎么让错误不发生"。</p>
+<hr />
+<p><em>本文档由 <code>scripts/build_docs.py</code> 生成 HTML 版本；内容与仓库代码同步。</em></p></section>
+<section class="doc-section" id="doc-sop-graph"><h2>SOP 条件图设计（提议）</h2><p class="doc-source">把线性 SOP 改成带条件的图：动机、数据结构、迁移路径 · 原文 <code>docs/sop-graph.md</code></p><blockquote>
+<p><strong>状态：提议，尚未实现。</strong>
+本文描述的 <code>transitions</code> / <code>run_state</code> / <code>ConditionEvaluator</code> / <code>labscribe sop graph</code> 都还不存在于代码中。
+当前实现仍是线性列表：<code>labscribe/schema.py::SOP.steps</code>，<code>validate_step_order</code> 只放行"第一个未完成步骤"。
+写这份文档的目的是把"要不要改、怎么改、怎么验证"讲清楚，而不是宣布它已经可用。</p>
+</blockquote>
+<p>一句话对照：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>现状（线性 SOP）</th>
+<th>本文提议（条件图）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构</td>
+<td><code>steps</code> 列表</td>
+<td>节点 = 步骤，边 = 带条件标签的转移</td>
+</tr>
+<tr>
+<td>推进</td>
+<td>只认"第一个未完成步骤"</td>
+<td>存 <code>current_step</code>，查它的合法出边</td>
+</tr>
+<tr>
+<td>重复</td>
+<td>主键 + 完成集合，事实上只能一次</td>
+<td><code>visits</code> 计数 + <code>max_visits</code></td>
+</tr>
+<tr>
+<td>分支</td>
+<td>无法表达</td>
+<td>同一步可以有多条出边</td>
+</tr>
+<tr>
+<td>决策</td>
+<td>没有决策，只有"下一步"</td>
+<td>规则判确定的，模型判语义的</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-问题线性-sop-假设不成立">1. 问题：线性 SOP 假设不成立</h2>
+<h3 id="11-现在的实现">1.1 现在的实现</h3>
+<p><code>labscribe/schema.py</code> 里，一个 SOP 就是一串步骤：</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SOP</span><span class="p">:</span>
+    <span class="n">experiment_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">steps</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SOPStep</span><span class="p">]</span>
+</code></pre></div>
+
+<p><code>labscribe/agent/tools.py::validate_step_order</code> 的判定只有这一条：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">expected</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sop</span><span class="o">.</span><span class="n">steps</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">completed</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+<p>也就是说：<strong>"下一步"永远等于"第一个没做完的步骤"，只允许它。</strong></p>
+<h3 id="12-真实流程不是一条直线">1.2 真实流程不是一条直线</h3>
+<p>实验室里至少有四类结构是列表表达不了的：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>例子</th>
+<th>列表模型的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分支 branch</td>
+<td>终点清晰 → 记录；终点模糊 → 复核</td>
+<td>只能有一条"next"</td>
+</tr>
+<tr>
+<td>循环 loop</td>
+<td>冲洗 3 次</td>
+<td>第二次进入被当成重复</td>
+</tr>
+<tr>
+<td>回退 rollback</td>
+<td>复核完回到"判断终点"</td>
+<td>完成过的步骤无法再次推进</td>
+</tr>
+<tr>
+<td>并行 parallel</td>
+<td>两个通道同时处理</td>
+<td>只能串行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-一个具体的失败例子">1.3 一个具体的失败例子</h3>
+<p>假设滴定 SOP 的 S4 是"判断终点"，它有三个结局：</p>
+<ul>
+<li>S5 记录结果（终点清晰）</li>
+<li>S6 指示剂复核（终点模糊）</li>
+<li>S7 异常上报（读数超限）</li>
+</ul>
+<p>并且 S6 复核完成后要<strong>回到 S4</strong> 再判断一次。</p>
+<p>当 S1–S3 已完成时，<code>expected</code> 是 S4。此时操作者请求 S6：</p>
+<div class="codehilite"><pre><span></span><code>validate_step_order("S6") → { "allowed": False,
+                              "message": "out of order: expected step S4 (...)" }
+</code></pre></div>
+
+<p><strong>系统不会崩溃，这才是最麻烦的地方。</strong> 它只是安静地拒绝了一个正确操作，操作者卡在 S4，
+表现上像是"Agent 不会干活"，实际是门禁只认识直线。</p>
+<h3 id="14-四个被写死的假设">1.4 四个被写死的假设</h3>
+<table>
+<thead>
+<tr>
+<th>假设</th>
+<th>写死在哪</th>
+<th>现实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) 每步只发生一次</td>
+<td><code>step_state</code> 的 <code>PRIMARY KEY (experiment_id, session_id, step_id)</code></td>
+<td>冲洗、复核会重复</td>
+</tr>
+<tr>
+<td>(b) S4 之后一定是 S5</td>
+<td><code>steps</code> 列表顺序</td>
+<td>可能是 S5/S6/S7</td>
+</tr>
+<tr>
+<td>(c) 不能回退</td>
+<td>完成集合只增不减</td>
+<td>复核后回 S4</td>
+</tr>
+<tr>
+<td>(d) 没有条件</td>
+<td>没有字段能写"什么情况下走哪条"</td>
+<td>终点清晰度是核心判断</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15-第二个独立障碍数据库主键">1.5 第二个独立障碍：数据库主键</h3>
+<p>即使把 <code>validate_step_order</code> 改成图，也还不够。<code>labscribe/store/db.py</code> 里：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">step_state</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">experiment_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">session_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">step_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">completed_at</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">experiment_id</span><span class="p">,</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">step_id</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<p><code>mark_step_complete</code> 用的是 <code>INSERT OR REPLACE</code>。同一个步骤完成第二次时，不是新增一条记录，
+而是<strong>覆盖第一次的 <code>completed_at</code></strong>；<code>completed_steps</code> 又按步骤去重返回。
+所以从物理上就无法留下"S8 来过三次"的证据。</p>
+<blockquote>
+<p><strong>类比：单行道上的打卡机。</strong> 同一个站只能打一次卡，第二次经过时它把第一次的时间改掉。
+你想修的是"路线图"，但打卡机本身也不支持回头。</p>
+</blockquote>
+<p>结论：结构改造必须同时动"图的数据结构"和"运行状态表"，只改工具函数属于治标。</p>
+<hr />
+<h2 id="2-两个不同的问题重要区分">2. 两个不同的问题（重要区分）</h2>
+<p>这是整份设计里最需要说清楚的一点：<strong>结构问题和决策问题不是一回事。</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>结构问题（能不能去）</th>
+<th>决策问题（该去哪）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td>图的可达性：有没有这条边</td>
+<td>语义判断：现在算不算"终点已到"</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>S4 有没有到 S6 的边</td>
+<td>最近 2 秒的读数斜率算不算走平</td>
+</tr>
+<tr>
+<td>谁来解</td>
+<td>代码查表，确定性、可单测</td>
+<td>规则或模型</td>
+</tr>
+<tr>
+<td>失败表现</td>
+<td>正确操作被拒（allowed=False）</td>
+<td>选错分支（走了 S5，其实是 S6）</td>
+</tr>
+<tr>
+<td>需要 AI 吗</td>
+<td><strong>不需要</strong></td>
+<td>需要</td>
+</tr>
+</tbody>
+</table>
+<p>顺序不能反。<strong>如果结构问题没解决，模型的判断只会被门禁拒掉</strong>：模型说"应该去 S6"，
+<code>validate_step_order</code> 回答"只能去 S4"，于是模型什么也做不了。</p>
+<p>这也解释了现在 Agent 为什么显得窄：一个线性的 5 步 SOP 根本没有岔路口，
+模型能做的只有"按顺序点名"，判断力没有用武之地。结构先打开，决策才有意义（详见 <a href="#7-决策分层三类条件谁来判断">§7</a>）。</p>
+<hr />
+<h2 id="3-目标形态带条件的图">3. 目标形态：带条件的图</h2>
+<p>定义很朴素：</p>
+<ul>
+<li><strong>节点 Node = 一个步骤</strong>（<code>SOPStep</code>）。</li>
+<li><strong>边 Edge = 一条转移</strong>（<code>Transition</code>），边上挂一个<strong>条件标签</strong>。</li>
+</ul>
+<p>下面是一个比现有 <code>data/sop/titration.yaml</code> 多几步的假设流程（现有文件只有 S1–S5，没有 S6–S9），
+用来展示分支、回退和自环：</p>
+<div class="codehilite"><pre><span></span><code>                    ┌─ endpoint_clear ──────────► S5 记录结果 ─┐
+                    │                                          │
+S1→S2→S3→S4 ────────┼─ endpoint_ambiguous ──────► S6 指示剂复核 ─┼─► S8 清洗与复位
+   判断终点         │          │                               │        │
+                    │          └─ review_done（回退）► S4       │        ├─ rinse_count_lt_3 ─► S8（自环）
+                    │                                          │        │
+                    └─ reading_out_of_range ──► S7 异常上报 ───┘        └─ rinse_count_gte_3 ► S9 结束
+</code></pre></div>
+
+<p>同样的信息，用表格更精确：</p>
+<table>
+<thead>
+<tr>
+<th>从</th>
+<th>条件标签 <code>when</code></th>
+<th>到</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S4</td>
+<td><code>endpoint_clear</code></td>
+<td>S5</td>
+<td>读数斜率趋零、颜色稳定</td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>endpoint_ambiguous</code></td>
+<td>S6</td>
+<td>颜色有变化但读数未稳</td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>reading_out_of_range</code></td>
+<td>S7</td>
+<td>超出 <code>events.limits</code></td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>review_done</code></td>
+<td>S4</td>
+<td>复核完成，回到判断</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>—（无条件）</td>
+<td>S8</td>
+<td>记录完进入清洗</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>—（无条件）</td>
+<td>S8</td>
+<td>上报后进入清洗</td>
+</tr>
+<tr>
+<td>S8</td>
+<td><code>rinse_count_lt_3</code></td>
+<td>S8</td>
+<td>还要再冲一次</td>
+</tr>
+<tr>
+<td>S8</td>
+<td><code>rinse_count_gte_3</code></td>
+<td>S9</td>
+<td>冲洗完成</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>类比：地铁线路图，不是时刻表。</strong> 图只告诉你"这一站能到哪些下一站"，不规定你必须几点坐哪班车；
+走哪条线由当前情况（条件）决定。</p>
+</blockquote>
+<hr />
+<h2 id="4-数据结构改动">4. 数据结构改动</h2>
+<h3 id="41-字段">4.1 字段</h3>
+<p><code>SOPStep</code> 增加两个字段，<code>SOP</code> 增加起点和两个小工具方法：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOPStep</code></td>
+<td><code>transitions: list[Transition]</code></td>
+<td>从本步出发的合法边；空表示无出边</td>
+</tr>
+<tr>
+<td><code>SOPStep</code></td>
+<td><code>max_visits: int \| None</code></td>
+<td>最多进入几次；<code>None</code> 表示不限制</td>
+</tr>
+<tr>
+<td><code>SOP</code></td>
+<td><code>start: str \| None</code></td>
+<td>起始步骤；缺省取 <code>steps[0]</code>（兼容旧文件）</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>to: str</code></td>
+<td>目标步骤 id</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>when: str</code></td>
+<td><strong>条件标签</strong>，不是表达式</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>description: str</code></td>
+<td>给人看的解释，进入审计与 prompt</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-示意代码">4.2 示意代码</h3>
+<div class="codehilite"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Transition</span><span class="p">:</span>
+    <span class="n">to</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">when</span><span class="p">:</span> <span class="nb">str</span>                       <span class="c1"># 标签，如 "endpoint_clear"，不是 "reading &gt; 14"</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SOPStep</span><span class="p">:</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">instruction</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">transitions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Transition</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">max_visits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># ... 其余字段不变</span>
+</code></pre></div>
+
+<p><code>SOP</code> 上的两个 helper 只做查表，不含判断逻辑：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">allowed_next</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_step</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Transition</span><span class="p">]:</span> <span class="o">...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_terminal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_step</span><span class="p">(</span><span class="n">step_id</span><span class="p">)</span><span class="o">.</span><span class="n">transitions</span>
+</code></pre></div>
+
+<h3 id="43-when-是标签不是表达式">4.3 <code>when</code> 是标签，不是表达式</h3>
+<p>这是一个<strong>刻意的限制</strong>。不要写：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="s">"reading</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">14"</span><span class="w">     </span><span class="c1"># 不做这个</span>
+</code></pre></div>
+
+<p>原因有三条：</p>
+<ol>
+<li>表达式会把业务逻辑散进 YAML，改一个阈值要改数据文件，且难以单测；</li>
+<li>表达式无法交给模型判断——模型能理解"终点是否清晰"，但没法可靠地替你求值一个字符串；</li>
+<li>标签是一个稳定接口：代码可以注册求值器，模型可以按标签讨论，日志可以按标签统计。</li>
+</ol>
+<p>标签到"谁来判"的映射见 <a href="#7-决策分层三类条件谁来判断">§7</a>。</p>
+<h3 id="44-yaml-形态">4.4 YAML 形态</h3>
+<p>只展示有结构变化的部分（S1–S3、S5、S7、S9 的正文省略）：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">experiment_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exp-titration</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"2.0"</span>
+<span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S1</span>
+<span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S4</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">判断终点</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S5</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">endpoint_clear</span><span class="p p-Indicator">,</span><span class="nt">     description</span><span class="p">:</span><span class="w"> </span><span class="nv">读数斜率趋零且颜色稳定</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S6</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">endpoint_ambiguous</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">颜色有变化但读数未稳</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S7</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">reading_out_of_range</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">超出 events.limits</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S6</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">指示剂复核</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S4</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">review_done</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">复核完成，回到终点判断</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S8</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">清洗与复位</span>
+<span class="w">    </span><span class="nt">max_visits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S8</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">rinse_count_lt_3</span><span class="p p-Indicator">,</span><span class="nt">  description</span><span class="p">:</span><span class="w"> </span><span class="nv">还需要再冲洗一次</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S9</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">rinse_count_gte_3</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">冲洗完成</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+
+<p>注意 S8 的 <code>max_visits: 3</code>：第一次进入算 1 次，自环两次后 <code>visits=3</code>，
+<code>rinse_count_gte_3</code> 成立，走 S9。自环和上限都要能被测试（见 <a href="#10-验证清单">§10</a>）。</p>
+<hr />
+<h2 id="5-状态管理">5. 状态管理</h2>
+<h3 id="51-为什么要新表">5.1 为什么要新表</h3>
+<p><code>step_state</code> 回答的是"哪些步骤做过"，而图需要回答两个新问题：</p>
+<ul>
+<li><strong>我现在在哪？</strong>（位置）</li>
+<li><strong>这一步来了几次、按什么顺序来的？</strong>（次数与路径）</li>
+</ul>
+<p><code>step_state</code> 的主键从物理上禁止重复，<code>INSERT OR REPLACE</code> 还会覆盖时间戳，
+所以不是加两列能解决的。新增一张按"一次实验运行"组织的表：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>TEXT PK</td>
+<td>一次运行的主键</td>
+</tr>
+<tr>
+<td><code>experiment_id</code></td>
+<td>TEXT</td>
+<td>对应哪个 SOP</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>TEXT</td>
+<td>最近一次触碰它的视觉会话</td>
+</tr>
+<tr>
+<td><code>current_step</code></td>
+<td>TEXT</td>
+<td>当前所在步骤，显式存储</td>
+</tr>
+<tr>
+<td><code>visits</code></td>
+<td>JSON</td>
+<td>各步骤进入次数，如 <code>{"S8": 2}</code></td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>JSON</td>
+<td>实际走过的步骤序列，如 <code>["S1","S2","S3","S4","S6","S4","S5"]</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td><code>running</code> / <code>done</code> / <code>aborted</code></td>
+</tr>
+<tr>
+<td><code>started</code> / <code>updated</code></td>
+<td>REAL</td>
+<td>起止时间，便于统计与清理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-位置必须显式存">5.2 位置必须显式存</h3>
+<p>旧模型里"当前位置"是<strong>推</strong>出来的：第一个不在 <code>completed</code> 里的步骤。
+有了回退和循环后，"第一个未完成"不再唯一——S4 去过两次，它算完成还是没完成？
+显式存 <code>current_step</code> 就没有这个歧义：位置是事实，不是推断。</p>
+<h3 id="53-path-是可审计的轨迹">5.3 <code>path</code> 是可审计的轨迹</h3>
+<p><code>visits</code> 只给次数，<code>path</code> 给顺序，两者互补。一次带复核和冲洗的实验可能是：</p>
+<div class="codehilite"><pre><span></span><code>S1 → S2 → S3 → S4 → S6 → S4 → S5 → S8 → S8 → S8 → S9
+</code></pre></div>
+
+<p>只看 <code>{"S4": 2, "S8": 3}</code> 不知道是先复核还是先记录；只看路径又不好做上限判断。
+所以两个都存。事故复盘时，<code>path</code> 就是"他实际怎么走的"的直接证据。</p>
+<h3 id="54-跨会话怎么算">5.4 跨会话怎么算</h3>
+<p>现有实现用 <code>progress:&lt;experiment_id&gt;</code> 让 SOP 进度跨视觉会话保留（人走开 1.2 秒再回来，
+实验不重做）。<code>run_state</code> 延续同一语义：新建运行时写一行，之后按"该实验进行中的 run"查找；
+<code>session_id</code> 只记录最近是哪个摄像头会话碰过它，不参与定位。<strong>会话 ≠ 实验</strong>这条原则不变。</p>
+<hr />
+<h2 id="6-工具接口的语义变化核心">6. 工具接口的语义变化（核心）</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>现在</th>
+<th>提议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_sop_step("next")</code></td>
+<td>返回<strong>一个</strong> next 步骤</td>
+<td>返回 <code>current_step</code> + <code>candidates</code>（所有合法出边）</td>
+</tr>
+<tr>
+<td><code>validate_step_order</code></td>
+<td>比较"是否等于第一个未完成步骤"</td>
+<td>查边："从 current_step 到目标步有没有边" + <code>max_visits</code></td>
+</tr>
+<tr>
+<td><code>advance_sop_step</code></td>
+<td>标记完成，next = 第一个未完成</td>
+<td>更新 <code>current_step</code> / <code>path</code> / <code>visits</code>，返回新的 <code>candidates</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>get_sop_step("next")</code> 的返回从"一个答案"变成"一组合法选项"：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"current_step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"candidates"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S5"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"endpoint_clear"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S6"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"endpoint_ambiguous"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading_out_of_range"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>resolvable</code> 表示这条边能否被确定性规则直接判掉；<code>false</code> 意味着需要语义判断。</p>
+<h3 id="61-validate_step_order-变成边查找">6.1 <code>validate_step_order</code> 变成边查找</h3>
+<p>新判定只有两步：</p>
+<ol>
+<li><code>current_step</code> 到请求步骤是否存在一条边；</li>
+<li>目标步骤的 <code>visits</code> 是否已经达到 <code>max_visits</code>。</li>
+</ol>
+<p>旧返回里的 <code>already_completed</code> 概念在 P3 之后应当消失——图里没有"完成过就不能再来"，
+只有"这条边通不通、次数超没超"。</p>
+<h3 id="62-下一步从单数变复数">6.2 "下一步"从单数变复数</h3>
+<p>这是对 prompt 影响最大的一处。以前模型看到的是"下一步是 S4"，现在看到的是
+"你在 S4，可以去 S5/S6/S7，其中 S7 已经被规则判定为真"。</p>
+<blockquote>
+<p><strong>类比：从"报幕员"变成"岔路口的向导"。</strong> 报幕员只需要念下一句台词；向导要说明有几条路、
+每条路通向哪里，再把选择权交给能看懂路况的人。</p>
+</blockquote>
+<hr />
+<h2 id="7-决策分层三类条件谁来判断">7. 决策分层（三类条件，谁来判断）</h2>
+<p>图只提供"可选边"，不提供"选哪条"。选哪条按条件类型分工：</p>
+<table>
+<thead>
+<tr>
+<th>条件标签</th>
+<th>类型</th>
+<th>谁判断</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reading_out_of_range</code></td>
+<td>确定性</td>
+<td>代码</td>
+<td>当前读数与 <code>events.limits</code> 比较</td>
+</tr>
+<tr>
+<td><code>rinse_count_lt_3</code> / <code>rinse_count_gte_3</code></td>
+<td>确定性</td>
+<td>代码</td>
+<td><code>visits["S8"]</code> 与常量比较</td>
+</tr>
+<tr>
+<td><code>endpoint_clear</code></td>
+<td>语义</td>
+<td>模型</td>
+<td>最近 N 帧的读数斜率 + 颜色比例趋势</td>
+</tr>
+<tr>
+<td><code>endpoint_ambiguous</code></td>
+<td>语义</td>
+<td>模型</td>
+<td>同上，处于边界情况</td>
+</tr>
+<tr>
+<td><code>review_done</code></td>
+<td>事件驱动</td>
+<td>代码</td>
+<td>是否已有复核完成事件</td>
+</tr>
+</tbody>
+</table>
+<p>求值器的形状很简单：能判就返回 <code>True/False</code>，判不了就返回 <code>None</code>，表示"问模型"。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConditionEvaluator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">RunContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"reading_out_of_range"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ctx</span><span class="o">.</span><span class="n">reading</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ctx</span><span class="o">.</span><span class="n">limits</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">reading</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"rinse_count_gte_3"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ctx</span><span class="o">.</span><span class="n">visits</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"S8"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"endpoint_clear"</span><span class="p">,</span> <span class="s2">"endpoint_ambiguous"</span><span class="p">}:</span>
+            <span class="k">return</span> <span class="kc">None</span>          <span class="c1"># 语义条件，交给模型</span>
+        <span class="k">return</span> <span class="kc">None</span>              <span class="c1"># 未登记的条件一律不擅自判</span>
+</code></pre></div>
+
+<h3 id="71-agent-回合的顺序">7.1 Agent 回合的顺序</h3>
+<ol>
+<li>图给出 <code>candidates</code>（合法出边集合）；</li>
+<li><code>ConditionEvaluator</code> 先判能判的，<strong>异常类条件优先级最高</strong>；</li>
+<li>只剩未判定的语义边交给模型；</li>
+<li>模型选完之后，仍然要过 <code>validate_step_order</code>——它只能选图里的边。</li>
+</ol>
+<p><strong>模型永远不能离开图。</strong> 图是护栏，模型是在护栏内做选择的人；没有"模型觉得该去 S9 就去 S9"这回事。</p>
+<h3 id="72-规则优先于模型">7.2 规则优先于模型</h3>
+<p>如果 <code>reading_out_of_range</code> 成立，就应走 S7，即使模型说"终点清晰"。</p>
+<p>这不是不信任模型，而是优先级设计：读数超限是<strong>不可协商的安全事实</strong>，语义判断只在安全边界内有效。
+实现上，异常命中时 S4 的其他出边在本次决策中不可选；模型若仍请求 S5，
+<code>validate_step_order</code> 返回 <code>allowed=False</code>，reason 记为 <code>priority_rule: reading_out_of_range</code>，
+并把这次覆盖写进 <code>agent_steps</code>，方便事后解释"为什么没听模型的"。</p>
+<blockquote>
+<p><strong>类比：飞行员和自动驾驶。</strong> 自动驾驶可以选航线，但"发动机过热"告警一响，
+就必须先执行检查单，不能因为算法觉得"前方天气不错"而忽略。</p>
+</blockquote>
+<hr />
+<h2 id="8-图的来源显式标注-vs-文字提取">8. 图的来源：显式标注 vs 文字提取</h2>
+<h3 id="81-默认来源是显式标注">8.1 默认来源是显式标注</h3>
+<p><strong>SOP 的图由 SOP 自己声明</strong>，写进 YAML，放在 git 里：可评审、可 diff、可签名。
+运行时只读这份已经确认的 YAML，<strong>绝不调用模型来决定图长什么样</strong>。</p>
+<h3 id="82-文字提取只用于离线起草">8.2 文字提取只用于离线起草</h3>
+<p>有些 SOP 只有一段自然语言。可以用模型离线抽一版<strong>草稿</strong>，但草稿必须：</p>
+<ul>
+<li>每条边带 <code>source</code> 标签；</li>
+<li>每条边引用原文句子（<code>cite</code>）；</li>
+<li>由人确认或修改后，才允许进入运行时。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>source</code></th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sop_text</code></td>
+<td>原文直接支持</td>
+</tr>
+<tr>
+<td><code>inferred</code></td>
+<td>由原文两句合并推理得出</td>
+</tr>
+<tr>
+<td><code>implicit</code></td>
+<td>原文没写，但属于通用安全/物理约束</td>
+</tr>
+<tr>
+<td><code>inferred_video</code></td>
+<td>从示范视频的动作序列推断</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S5</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">endpoint_clear</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sop_text</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"读数稳定且颜色不再变化时判定终点"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S6</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">endpoint_ambiguous</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inferred</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"颜色变化时应复核指示剂"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S7</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reading_out_of_range</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">implicit</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"（原文未写，按</span><span class="nv"> </span><span class="s">events.limits</span><span class="nv"> </span><span class="s">通用安全规则补充）"</span>
+</code></pre></div>
+
+<h3 id="83-规则文本没写就不猜">8.3 规则：文本没写就不猜</h3>
+<p>宁可少一条边，也不要多一条猜出来的边。</p>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>后果</th>
+<th>发现难度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>漏一条边</td>
+<td><code>validate_step_order</code> 拒绝，操作者立刻卡住</td>
+<td><strong>低</strong>，当场暴露、当天修</td>
+</tr>
+<tr>
+<td>猜错一条边</td>
+<td>错误动作被"合法"放行</td>
+<td><strong>高</strong>，可能跑几百次都不报错</td>
+</tr>
+</tbody>
+</table>
+<p>漏边是显性失败，猜错是隐性放行。两种错误的代价不对称，所以默认选择保守：
+<strong>没有原文或明确规范支持的边，不写进图。</strong></p>
+<hr />
+<h2 id="9-迁移路径4-步每步可独立测试">9. 迁移路径（4 步，每步可独立测试）</h2>
+<p>改造不能一次推倒重来。分成四步，每一步都能单独合并、单独验证：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>改什么</th>
+<th>行为差异</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P1</strong></td>
+<td><code>SOPStep.transitions</code> + 解析；未声明时自动补 <code>{to: next}</code></td>
+<td>现有线性 YAML 完全不变</td>
+<td>极低</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td>新增 <code>run_state</code> 表；<code>advance_sop_step</code> 双写</td>
+<td>仍读旧状态，只多写一份轨迹</td>
+<td>双写不一致</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td><code>get_sop_step</code> / <code>validate_step_order</code> 改读 <code>run_state.current_step</code></td>
+<td>返回从"一个步骤"变为"current + candidates"</td>
+<td>工具返回值需兼容</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td>加 <code>ConditionEvaluator</code> + 分支版 <code>titration.yaml</code></td>
+<td>第一次真正出现分支，Agent 开始做选择</td>
+<td>语义判断质量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="91-p1-的关键隐式链">9.1 P1 的关键：隐式链</h3>
+<p><code>_sop_from_dict</code> 解析时，如果某个步骤<strong>没有声明</strong> <code>transitions</code>，就按列表顺序自动补：</p>
+<div class="codehilite"><pre><span></span><code>S1 → S2 → S3 → S4 → S5        （每一步补一条无条件边）
+</code></pre></div>
+
+<p>这让现有的 <code>data/sop/titration.yaml</code> 和 <code>spectrophotometry.yaml</code> <strong>一行不改</strong>继续工作。
+<strong>隐式链是让迁移非破坏的那块桥板</strong>：先让数据结构支持图，再逐步把真正的分支显式写出来。</p>
+<p>需要提醒的是，隐式链只是兼容手段，不是目标形态：P4 之后新写的 SOP 应显式声明；
+一个文件里"部分步骤显式、部分步骤隐式"虽然能解析，但容易补出意料之外的边，
+解析器应当给出 warning。</p>
+<h3 id="92-各阶段的验收方式">9.2 各阶段的验收方式</h3>
+<ul>
+<li>P1：跑现有线性 SOP 测试，<code>allowed</code> 序列与改造前逐项一致；</li>
+<li>P2：对比 <code>step_state</code> 与 <code>run_state.path</code>，确认双写一致；</li>
+<li>P3：用同一批事件回放，确认 <code>current_step</code> 推进与旧的"第一个未完成"一致；</li>
+<li>P4：只在新分支 SOP 上启用，用测试用例覆盖三条出边、回退与自环。</li>
+</ul>
+<hr />
+<h2 id="10-验证清单">10. 验证清单</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>输入</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性兼容</td>
+<td>现有 <code>titration.yaml</code>，依次 S1–S5</td>
+<td>与旧版结果一致，全部 <code>allowed=True</code></td>
+</tr>
+<tr>
+<td>分支可达</td>
+<td><code>current_step=S4</code>，分别请求 S5/S6/S7</td>
+<td>三条都是 <code>allowed=True</code></td>
+</tr>
+<tr>
+<td>越界拒绝</td>
+<td><code>current_step=S4</code>，请求 S9</td>
+<td><code>allowed=False</code>，并列出合法候选</td>
+</tr>
+<tr>
+<td>循环上限</td>
+<td>S8 已访问 <code>max_visits</code> 次后再次请求 S8</td>
+<td><code>allowed=False</code>，reason 指向 <code>max_visits</code></td>
+</tr>
+<tr>
+<td>自环计数</td>
+<td>S8 连续自环</td>
+<td><code>visits["S8"]</code> 每次 +1，<code>path</code> 每次都留痕</td>
+</tr>
+<tr>
+<td>路径审计</td>
+<td>走一次"分支 + 回退 + 自环"</td>
+<td><code>path</code> 与人工记录逐项一致</td>
+</tr>
+<tr>
+<td>图外选择</td>
+<td><code>current_step=S4</code>，模型选择 S9</td>
+<td><code>validate_step_order</code> 拒绝，模型不能越图</td>
+</tr>
+<tr>
+<td>规则优先</td>
+<td>读数超限，同时模型称 <code>endpoint_clear</code></td>
+<td>强制 S7；若模型请求 S5 则拒绝并记录覆盖原因</td>
+</tr>
+</tbody>
+</table>
+<p>最后两条是这份设计的安全底线：<strong>图约束模型，规则约束图内的选择。</strong></p>
+<hr />
+<h2 id="11-明确不做">11. 明确不做</h2>
+<p>本节同样是提议的一部分——先说清楚不做什么，避免设计无限膨胀。</p>
+<table>
+<thead>
+<tr>
+<th>不做</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不引入 BPMN / 工作流引擎</td>
+<td>200 步以内的实验 SOP，邻接表 + 条件标签足够；上引擎是杀鸡用牛刀，还引入新部署依赖</td>
+</tr>
+<tr>
+<td>不做可视化编辑器</td>
+<td>手写 YAML + <code>labscribe sop graph &lt;id&gt;</code> 打印文本图，已经够评审和排错</td>
+</tr>
+<tr>
+<td>不把条件写成可执行表达式</td>
+<td><code>when: "reading &gt; 14"</code> 会把业务逻辑散进数据文件，且无法交给模型判断</td>
+</tr>
+<tr>
+<td>不在运行时用模型生成图</td>
+<td>图必须可评审、可 diff、可签名；运行时只消费已确认的 YAML</td>
+</tr>
+</tbody>
+</table>
+<p>关于 <code>labscribe sop graph &lt;id&gt;</code>：它同样<strong>尚未实现</strong>，设计上只是把邻接表按文本缩进打印出来，
+方便在评审时快速看出"哪些步骤是死胡同、哪些条件没有出边"。</p>
+<blockquote>
+<p><strong>类比：不用为了画一条 8 步的滴定流程去学整套 BPMN。</strong> 一张手绘线路图能解决的问题，
+不需要引入一个需要专门培训的建模工具。</p>
+</blockquote>
+<hr />
+<h2 id="12-这一步对-agent-价值的意义">12. 这一步对 Agent 价值的意义</h2>
+<p>改造之前，Agent 在线性 SOP 里的工作是"按顺序点名"：知道下一步是 S4，然后请人确认 S4。
+模型的语言能力没有参与任何真正的判断。</p>
+<p>改造之后，在 S4 这个岔路口，模型终于有实事可做：</p>
+<ul>
+<li>输入：最近约 2 秒的读数斜率、颜色比例趋势、当前步骤的期望范围；</li>
+<li>判断：<code>endpoint_clear</code> 还是 <code>endpoint_ambiguous</code>；</li>
+<li>输出：选择 + 理由（写进 <code>agent_steps</code>，可回放、可审计）。</li>
+</ul>
+<p>而图负责另一件事：<strong>判断这个选择是否合法</strong>。模型可以选错，但不能走出图。</p>
+<p>这正好对应 JD 里那句「融合视觉与 Agent 能力，将视觉识别结果转化为可追溯的结构化信息，
+支持实验状态判断」：</p>
+<table>
+<thead>
+<tr>
+<th>JD 要求</th>
+<th>在这个设计里的落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>融合视觉与 Agent</td>
+<td>视觉给出读数/颜色趋势，Agent 在 S4 做语义判断</td>
+</tr>
+<tr>
+<td>转化为结构化信息</td>
+<td>判断结果落成一条带 <code>when</code> 标签的边，而不是一段自由文本</td>
+</tr>
+<tr>
+<td>可追溯</td>
+<td><code>path</code> + <code>visits</code> + <code>agent_steps</code> 三层证据</td>
+</tr>
+<tr>
+<td>支持实验状态判断</td>
+<td><code>current_step</code> 显式存储，分支和回退都有据可查</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>一句话总结：</strong> 以前模型只能念"下一步"，现在它能在岔路口说明"为什么走这条"；
+而图保证它无论怎么选，都走在可审计的轨道上。</p>
+</blockquote></section>
+<section class="doc-section" id="doc-occlusion-calibration"><h2>遮挡阈值标定</h2><p class="doc-source">0.30 这个阈值是怎么量出来的，失败模式与局限 · 原文 <code>docs/occlusion-calibration.md</code></p><blockquote>
+<p><strong>实验对象</strong>：<code>vision.display_occlusion_ratio</code>（默认 <code>0.30</code>）
+<strong>实验脚本</strong>：<code>scripts/calibrate_occlusion.py</code>（本次未修改）
+<strong>原始数据</strong>：<a href="data/occlusion_calibration.json"><code>docs/data/occlusion_calibration.json</code></a>
+<strong>性质</strong>：合成场景 + 离线 <code>TemplateOCR</code> 的标定实验，<strong>不是</strong>真实摄像头评测。它回答的是"曲线在哪一段塌"，不是"生产环境的精确阈值是多少"。</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话结论">1. 一句话结论</h2>
+<p><strong>曲线在 30% 到 40% 之间断崖式下跌；现有阈值 0.30 落在悬崖前，是保守但站得住的选择。</strong></p>
+<p>0%–30% 基本无损，40% 直接掉到 17%，50% 之后几乎失效。0.30 不是"精度最高"的点，而是"最后一个还安全"的点。选它，是因为<strong>读错的代价远高于漏读</strong>。</p>
+<hr />
+<h2 id="2-这个阈值在做什么">2. 这个阈值在做什么</h2>
+<p>每帧检测到人之后，管线计算<strong>人框覆盖显示区 ROI 的比例</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">occluded</span> <span class="o">=</span> <span class="n">closest_actor</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">coverage</span><span class="p">(</span><span class="n">display_roi</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">occlusion_ratio</span>
+</code></pre></div>
+
+<p><code>coverage</code> 的定义就是交集面积除以显示区面积（<code>labscribe/schema.py::BBox.coverage</code>）：</p>
+<div class="codehilite"><pre><span></span><code>coverage = area(actor.bbox ∩ display_roi) / area(display_roi)
+</code></pre></div>
+
+<p>注意这是<strong>矩形覆盖率</strong>，不是像素级遮挡面积：用的是整个人框，不是手，也不区分透明/反光。</p>
+<p>超过阈值的那一帧<strong>不执行 OCR</strong>。管线不会"猜一个值"，而是把 <code>None</code> 喂给稳定器：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">elif</span> <span class="n">occluded</span><span class="p">:</span>
+    <span class="n">stable</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">stabilizer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">ts</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+<p>因此这一帧的读数是空，而不是 <code>0</code>。稳定器会保留上一次稳定值但标记 <code>stable=False</code>，短暂遮挡（小于 <code>max_gap_s=2.0s</code>）不会打断会话。</p>
+<p><strong>为什么"不读"胜过"读错"？</strong> 漏读是一帧没有观测，代价是少一个样本，之后手移开还能补读；读错是一个语法合法、范围也可能合法的数字，会被当成事实写进实验记录，而且事后很难发现。通俗地说：<strong>遮挡到一定程度，OCR 不是"看不见"，而是"自信地读错"</strong>——这才是阈值要防的情况。</p>
+<hr />
+<h2 id="3-实验方法">3. 实验方法</h2>
+<p>实验只做一件事：固定真实读数，逐步加大遮挡，看 OCR 从哪一刻开始不可信。</p>
+<ul>
+<li><strong>场景</strong>：确定性 Demo 场景（<code>make_demo_scenario</code>），10 fps，14 秒共 140 帧，读数依次为 <code>0.0 → 3.5 → 7.2 → 15.2</code>。</li>
+<li><strong>遮挡比例</strong>：<code>0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70</code> 共 8 档。</li>
+<li><strong>采样</strong>：从全场景中跳过合成场景自身置空显示区的帧（<code>ocr_dropouts</code>）和本身已处于遮挡窗口的帧（<code>spec.occluded_at</code>），最多取 100 帧。</li>
+<li><strong>加遮挡</strong>：在显示区 ROI 上叠加一条肤色矩形条，覆盖 ROI 宽度的 <code>ratio</code>，从右边缘向左生长，模拟手从右侧进入画面。</li>
+<li><strong>判分</strong>：对加遮挡后的显示区调用 <code>TemplateOCR.read()</code>；<strong>返回值与真值完全相等</strong>才算正确，并统计最常见的误读。</li>
+<li><strong>复现</strong>：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="nv">$env:PYTHONIOENCODING</span> <span class="p">=</span> <span class="s2">"utf-8"</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">calibrate_occlusion</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+
+<p>本次 129 个候选帧、步长 1，实际采样 100 帧，时间覆盖 0–11.0 秒。样本构成为 <code>0.0</code> 40 帧、<code>3.5</code> 41 帧、<code>7.2</code> 17 帧、<code>15.2</code> 2 帧（见第 7 节对样本偏斜的说明）。</p>
+<p>一个容易被忽略的细节：<code>TemplateOCR</code> 会先按"高亮度 + 低饱和度"筛数字像素，肤色条本身饱和度较高，通常不会被当成数字。因此这里的失败主要是<strong>数字笔画被遮掉一部分或整位被截断</strong>，而不是"把手读成了数字"。这恰好也是真实遮挡最典型的一类失败。</p>
+<hr />
+<h2 id="4-结果表">4. 结果表</h2>
+<table>
+<thead>
+<tr>
+<th>遮挡比例</th>
+<th>正确 / 帧数</th>
+<th>准确率</th>
+<th>最常见的误读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>98/100</td>
+<td>98.0%</td>
+<td><code>15.3 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>40%</td>
+<td>17/100</td>
+<td>17.0%</td>
+<td><code>3.1 (truth 3.5)</code> ×41，<code>0.1 (truth 0.0)</code> ×40</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>15 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>60%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>2 (truth 3.5)</code> ×41，<code>6 (truth 0.0)</code> ×40，<code>2 (truth 7.2)</code> ×17，<code>1 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>70%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>1 (truth 15.2)</code> ×2</td>
+</tr>
+</tbody>
+</table>
+<p>读表前先说明两点：</p>
+<ol>
+<li><strong>"误读"列只统计 OCR 返回了数值、但数值不对的帧。</strong> 直接解析失败（返回空/<code>None</code>）不进入这一列，所以某一行只列出两条误读，不等于另外 98 帧都"读对了"。</li>
+<li>表中的"正确"是<strong>精确相等</strong>，没有容差。生产评测里读数误差 ≤ <code>0.15</code> 即算对；标定场景用严格相等，是为了不把"接近但错误"洗成正确。</li>
+</ol>
+<p>把"返回了数值"和"解析失败"拆开，可以看到失败形态随遮挡比例变化：</p>
+<table>
+<thead>
+<tr>
+<th>遮挡比例</th>
+<th>返回了数值</th>
+<th>解析失败</th>
+<th>其中正确</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%–20%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>100</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>98</td>
+</tr>
+<tr>
+<td>40%</td>
+<td>98/100</td>
+<td>2/100</td>
+<td>17</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>2/100</td>
+<td>98/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>60%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>70%</td>
+<td>2/100</td>
+<td>98/100</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>这张补充表由第 4 节主表逐行汇总得到：正确数 + 已列出的误读数 = 返回数值的帧数。</p>
+<hr />
+<h2 id="5-怎么读这张表">5. 怎么读这张表</h2>
+<blockquote>
+<p><strong>核心结论：0–30% 基本无损，40% 断崖，50% 之后连"读出来"都很难保证。真正危险的不是读不出，而是读出一个看起来很合理的错数。</strong></p>
+</blockquote>
+<h3 id="51-030基本无损但-30-已经不是零错误">5.1 0–30%：基本无损，但 30% 已经不是零错误</h3>
+<p>0%、10%、20% 三档都是 100/100。到 30% 开始出现 <code>15.2 → 15.3</code>，错误率 2%。</p>
+<p>这个 2% 不能简单理解成"还有 98% 的安全余量"。本次采样里真值为 <code>15.2</code> 的帧只有 2 帧，而这两帧<strong>全部</strong>被读成了 <code>15.3</code>——对这一档读数来说，30% 遮挡时是 2/2 全错。聚合准确率把样本偏斜掩盖了，这也是第 6 节坚持保守的一个原因。</p>
+<h3 id="52-40灾难性下跌而且错得很像真的">5.2 40%：灾难性下跌，而且错得"很像真的"</h3>
+<p>准确率从 98% 掉到 17%。更关键的是错误的形式：</p>
+<ul>
+<li><code>3.5</code> 读成 <code>3.1</code>（41 次）</li>
+<li><code>0.0</code> 读成 <code>0.1</code>（40 次）</li>
+</ul>
+<p>这些不是乱码，是 <strong>plausible 的数字</strong>：仍在量程内、小数点仍在、位数仍对。一个这样的值会顺利通过读数范围校验，在连续几帧里保持一致，被稳定器认定为"稳定读数"，然后写进实验记录。它比一个空值难发现得多——空值会留下缺口，错值只会留下一条看起来正常的台账。</p>
+<h3 id="53-5070截断与字形残缺语法上仍然合法">5.3 50%–70%：截断与字形残缺，语法上仍然合法</h3>
+<p>能返回数值的帧，失败形态主要是<strong>截断</strong>或<strong>残缺字形被匹配成别的数字</strong>：</p>
+<ul>
+<li>50%：<code>15.2 → 15</code>（丢掉最后一位）</li>
+<li>70%：<code>15.2 → 1</code>（只剩第一位）</li>
+<li>60%：<code>3.5 → 2</code>、<code>0.0 → 6</code>、<code>7.2 → 2</code>、<code>15.2 → 1</code></li>
+</ul>
+<p>截断是最坏的失败模式，因为 <code>15</code> 和 <code>1</code> 都是<strong>语法完全合法的数字</strong>：解析不会报错，范围校验可能通过，记录会照写。系统没有任何理由怀疑它。</p>
+<p>同时也要看到另一面：50% 和 70% 各有 98/100 帧直接解析失败。<strong>"读不出"本身是安全的失败</strong>，它等价于漏读；危险的是剩下那 2 帧仍然返回了值。60% 则是最糟的一档——100 帧全部返回了数值，全部错误，没有一帧触发"解析失败"这条安全网。</p>
+<h3 id="54-所以宁可保守">5.4 所以，宁可保守</h3>
+<table>
+<thead>
+<tr>
+<th>失败方式</th>
+<th>系统表现</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>漏读</td>
+<td>该帧 <code>reading=None</code>，不写记录</td>
+<td>少一个观测，手移开后补读</td>
+</tr>
+<tr>
+<td>读错</td>
+<td>一个合法但错误的数字，可能被稳定器采信</td>
+<td>污染台账，需要人工复核才能发现</td>
+</tr>
+</tbody>
+</table>
+<p>漏读是<strong>显性、可恢复、便宜</strong>的；读错是<strong>隐性、会传播、昂贵</strong>的。阈值应该往安全侧偏，这就是 0.30 的全部理由。</p>
+<hr />
+<h2 id="6-为什么是-030-而不是-035">6. 为什么是 0.30 而不是 0.35</h2>
+<p>这次只测了 30% 和 40% 两个点，<strong>没有直接测 35%</strong>。但可以确定两件事：</p>
+<ol>
+<li><strong>30% 是最后一个实测安全点。</strong> 30% 这一档已经出现 2% 错误（而且对 <code>15.2</code> 是 2/2 全错），再往上就进入 98% → 17% 的下跌区间。</li>
+<li><strong>0.35 落在未测量的悬崖内部。</strong> 从 30% 到 40% 只有 10 个百分点，准确率却掉了 81 个百分点。在这种斜率下，把阈值推到 0.35 等于在没有数据的位置赌"还没掉下去"，没有任何安全边际。</li>
+</ol>
+<p>把两种错误的代价放在一起看，选择就很直接：</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>漏读风险</th>
+<th>读错风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阈值 0.30（现状）</td>
+<td>略高：30%–40% 的帧会被跳过</td>
+<td>低：已知错误区间被挡在门外</td>
+</tr>
+<tr>
+<td>阈值 0.35</td>
+<td>略低</td>
+<td>未知：可能已进入断崖，且错值是隐性失败</td>
+</tr>
+</tbody>
+</table>
+<p>所以 0.30 不是"调出来的最优值"，而是<strong>在实测曲线支持的范围内的最右端点</strong>。如果将来生产数据证明 35% 仍然安全，再带着测量往上调；现在没有证据，就不动。</p>
+<hr />
+<h2 id="7-实验的局限">7. 实验的局限</h2>
+<p>这是一次<strong>合成数据上的标定</strong>，以下边界必须说清楚：</p>
+<ul>
+<li><strong>遮挡物是合成的。</strong> 实验用的是一条实心、等宽、覆盖整个 ROI 高度的肤色矩形，固定从右边缘进入。真实的手是不规则形状，可能半透明（手套、手指缝隙），还有运动模糊、阴影、屏幕反光。同样的 bbox 覆盖率，真实遮挡对识别的破坏可能更大，也可能更小。</li>
+<li><strong>只测了离线 <code>TemplateOCR</code>，没有测 <code>PaddleOCR</code>。</strong> 生产 OCR 的失败模式不同：它可能读到仪器标签上的文字、可能"脑补"出并不存在的数字、对字体和对比度更敏感。曲线的具体位置不能直接搬到生产。</li>
+<li><strong>显示样式单一。</strong> 只有一种"黑底白字"、一种字体、一种字号、一个分辨率（480×320）和一个固定 <code>display_roi</code>。七段数码管、LCD 反光、不同颜色或不同字距都没有覆盖。</li>
+<li><strong>样本少且偏斜。</strong> 每个比例 100 帧，只来自一个确定性场景；实际采样集中在场景前半段，<code>15.2</code> 只有 2 帧。2% 的错误就是 2 帧，不能据此给出置信区间。</li>
+<li><strong>判分口径严格。</strong> 标定用精确相等，生产评测用 <code>≤ 0.15</code> 容差；两者的"错误"定义不完全一致。</li>
+<li><strong>只测单帧 OCR。</strong> 没有把稳定器、事件层和容差算进去；生产中的错误可能被稳定器过滤，也可能被它放大成稳定的错误读数。</li>
+</ul>
+<p><strong>可以带走的结论</strong>：曲线在 30%–40% 之间出现<strong>陡峭断崖</strong>这一点，大概率是稳健的——它来自"右侧笔画被遮掉后，残缺字形仍会匹配到某个模板"这一通用机制，不依赖某个特定 OCR 实现。但<strong>具体阈值</strong>必须用生产 OCR 和真实遮挡画面重新测量。</p>
+<hr />
+<h2 id="8-怎么在生产里重做这个标定">8. 怎么在生产里重做这个标定</h2>
+<p>目标是得到"真实遮挡比例 → 生产 OCR 准确率"的曲线，而不是继续用合成条替代手。</p>
+<ol>
+<li><strong>采集真实画面。</strong> 固定机位，拍真实仪器显示区；覆盖不同操作者、有无手套、手从不同方向进入、不同速度、不同光照。尽量包含"读数变化时正被遮挡"的片段——这正是生产中最危险的时刻。</li>
+<li><strong>标注真值。</strong> 逐帧记录真实读数（以仪器日志或人工读数为准），并标注该帧显示区是否被遮挡。若条件允许，标出手部区域；至少要有可复核的遮挡比例。</li>
+<li><strong>按真实覆盖率分桶，而不是继续叠加矩形。</strong> 用检测器得到人框，直接计算 <code>coverage(actor.bbox, display_roi)</code>，把真实帧按覆盖率分桶（如每 5% 一桶）。这样测的是生产链路真正使用的那个量。若一定要叠加遮挡物，也应使用从其他帧抠出的真实手部区域，而不是实心矩形。</li>
+<li><strong>换生产 OCR 重跑。</strong> 配置改为 <code>vision.ocr: paddle</code>，其余判分逻辑不变：返回值与真值精确相等才算对，同时记录"解析失败"和"读出来但读错"两类失败。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="nt">vision</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ocr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paddle</span>
+</code></pre></div>
+
+<ol start="5">
+<li><strong>画两条曲线。</strong> 一条是总准确率，另一条是<strong>"读出来但读错"的比例</strong>。后者才是决定阈值的那条线——解析失败是安全失败，不在同一条风险等级上。</li>
+<li><strong>取 knee（拐点）。</strong> 选"读错率仍为 0（或接近 0）的最高覆盖率"，再留一档安全余量。不要选总准确率最高的点，也不要外推到没有数据的区间。</li>
+<li><strong>留出验证。</strong> 按机位/日期/操作者分组留出，避免同一段视频跨集；确认新阈值在留出集上不退化。若已有事件级标注，再用 <code>labscribe eval</code> 检查端到端影响。</li>
+</ol>
+<p>脚本层面不需要重写：<code>scripts/calibrate_occlusion.py</code> 的结构就是"取帧 → 加遮挡 → OCR → 对真值 → 汇总"，把 <code>SyntheticSource</code>/<code>occlude()</code> 换成真实帧来源和真实覆盖率分桶，输出 JSON 的字段可以保持不变。本次实验<strong>没有修改</strong>该脚本，上面的流程是生产环境的改造建议。</p>
+<hr />
+<h2 id="9-相关">9. 相关</h2>
+<ul>
+<li>原理文档 §3.3「显示区裁剪 + OCR 节流 + 遮挡」：<a href="#doc-architecture"><code>docs/architecture.md</code></a> · <a href="#33-显示区裁剪-ocr-节流-遮挡">HTML</a></li>
+<li>同一文档 §9.2 已承认：项目里没有需要训练的模型，阈值是"在 Demo 场景上看着调的"。<code>display_occlusion_ratio</code> 此前正是这样一个<strong>有默认值、没有测量曲线</strong>的参数；本文补上了这一项。</li>
+<li>原始数据：<a href="data/occlusion_calibration.json"><code>docs/data/occlusion_calibration.json</code></a></li>
+<li>生成 HTML 页面：<a href="#doc-occlusion-calibration"><code>docs/occlusion-calibration.html</code></a>（由 <code>python scripts/build_docs.py</code> 生成）</li>
+</ul></section>
+<section class="doc-section" id="doc-related-work"><h2>相关方案调研</h2><p class="doc-source">GitHub 上的同类项目与差异化定位 · 原文 <code>docs/related-work.md</code></p><p>调研日期：<strong>2026-11-17</strong>。star 数为当日快照，仅用于判断项目影响力，不代表质量。</p>
+<p>目标是回答一个问题：<strong>「视觉 → 事件 → LLM 工具调用 → 可追溯实验记录」这条链路，GitHub 上有没有同类实现？</strong>
+结论是：<strong>各段都有成熟方案，但把五段串成一个可审计闭环的项目很少。</strong> 下面的对比可以帮助 LabScribe 明确差异化与下一步。</p>
+<hr />
+<h2 id="1-最接近的项目">1. 最接近的项目</h2>
+<h3 id="mannlabsproteomics_lab_agent-多模态实验室-agent26apache-20">MannLabs/proteomics_lab_agent — 多模态实验室 Agent（26★，Apache-2.0）</h3>
+<ul>
+<li>https://github.com/MannLabs/proteomics_lab_agent</li>
+<li>架构：ADK root agent + 子 Agent（Lab Knowledge / Instrument / QC Memory / Protocol），工具与知识库通过 <strong>MCP server</strong> 暴露（Confluence、AlphaKraken、本地数据库）。</li>
+<li>亮点：<strong>从视频生成实验协议</strong>——专家边操作边讲解，Protocol Agent 分析视频+音频生成步骤；QC Memory 保存故障排查历史；回答「这台仪器今天能不能用」。</li>
+<li>与 LabScribe 的关系：同样是「实验室 + 多模态 + Agent + 工具」。差异是它偏向<strong>蛋白质组学数据/知识/仪器 QC</strong>，没有实时摄像头事件流、低置信度队列、<code>record → frame</code> 追溯和事件级评测。</li>
+<li>可借鉴：<strong>MCP 化工具</strong>、QC 历史记忆、仪器 readiness 查询。</li>
+</ul>
+<h3 id="nvidiasop-monitoring-blueprints-视频-sop-合规监控65">NVIDIA/sop-monitoring-blueprints — 视频 SOP 合规监控（65★）</h3>
+<ul>
+<li>https://github.com/NVIDIA/sop-monitoring-blueprints</li>
+<li>架构：训练微服务（微调 VLM Cosmos-Reason + 时序动作分割 DDM）+ 推理微服务（DeepStream 低延迟实时推理）+ Agentic Skills（自动生成/评估/部署）。</li>
+<li>亮点：<strong>VLM + 时序分割做 SOP 步骤识别与合规分析</strong>，工业级实时流水线；需要自有标注视频和模型微调。</li>
+<li>与 LabScribe 的关系：SOP 监控这一层最接近。差异是它重模型训练/部署，目标是「识别步骤是否合规」，而不是把每次读数变成带 <code>source_frame</code> 的可追溯实验记录，也没有逐事件的 LLM 工具调用链。</li>
+<li>可借鉴：用 VLM/时序模型做<strong>步骤分类</strong>，与现有确定性状态机融合（模型负责语义，规则负责门禁）。</li>
+</ul>
+<h3 id="zbbiolab-robot-mcp-实验室视觉机器人小众但非常贴近">zbbio/lab-robot — MCP 实验室视觉机器人（小众但非常贴近）</h3>
+<ul>
+<li>https://github.com/zbbio/lab-robot</li>
+<li>架构：MCP 摄像头工具（ONVIF/RTSP、截图、PTZ）+ <strong>云端 VLM 图像问答</strong> + <code>opentrons-mcp</code> 设备控制 + 语音终端。</li>
+<li>亮点：自然语言「看看当前画面」→ 拉流截图 → VLM 回答；MCP 把摄像头与移液设备统一成工具。</li>
+<li>与 LabScribe 的关系：验证了「摄像头即工具、Flash 类 VLM 做视觉问答」的路线。差异是没有事件折叠、读数稳定化、SOP 顺序校验、记录追溯与评测。</li>
+<li>可借鉴：<strong>把相机/画面理解做成 MCP 工具</strong>，以及 VLM 作为低置信度帧的二次判读。</li>
+</ul>
+<h3 id="kratszlabscript-ai-执行感知的移液机器人-agent131">KRATSZ/LabScript-AI — 执行感知的移液机器人 Agent（131★）</h3>
+<ul>
+<li>https://github.com/KRATSZ/LabScript-AI</li>
+<li>架构：自然语言协议 → 平台脚本；运行时用控制器状态 + 摄像头 + 压力曲线做<strong>分层传感</strong>；失败时提出恢复动作，由确定性 <strong>allow / ask / suspend</strong> 门禁决定是否执行；带 case memory。</li>
+<li>亮点：<strong>证据权威分层</strong>（控制器状态为准，视觉/压力为辅助证据）与<strong>确定性安全门禁</strong>，非常适合高风险实验室自动化。</li>
+<li>与 LabScribe 的关系：同样强调「Agent 提议、确定性层裁决、人类兜底」。差异是它面向机器人执行与恢复，LabScribe 面向记录、SOP 校验与审计。</li>
+<li>可借鉴：给写记录/推进步骤之外的未来动作工具增加 <code>allow/ask/suspend</code> 策略；在记录中标注证据来源与权威等级。</li>
+</ul>
+<h3 id="zaixizhanglabos-wu-yclabclaw-自进化实验室-co-scientist33-1070">zaixizhang/LabOS / wu-yc/LabClaw — 自进化实验室 Co-Scientist（33★ / 1070★）</h3>
+<ul>
+<li>https://github.com/zaixizhang/LabOS</li>
+<li>https://github.com/wu-yc/LabClaw</li>
+<li>架构：多 Agent 协作（Researcher / Critic / Toolmaker）、98 个生物医学工具、Gemini 3、多模态感知与 XR 人机协作；LabSuperVision 是面向实验室的 VLM 基准。</li>
+<li>与 LabScribe 的关系：工具生态与多模态感知值得参考，但主体是<strong>干实验计算</strong>，不覆盖摄像头事件流与仪器读数记录。</li>
+<li>可借鉴：工具注册表/工具自动生成、真实场景 VLM 评测基准。</li>
+</ul>
+<h3 id="ur-whitelabchemcrow-public971与-gomesgroupcoscientist214">ur-whitelab/chemcrow-public（971★）与 gomesgroup/coscientist（214★）</h3>
+<ul>
+<li>https://github.com/ur-whitelab/chemcrow-public</li>
+<li>https://github.com/gomesgroup/coscientist</li>
+<li>两者都证明「LLM + 领域工具 + 多步循环」在化学实验规划中可行。ChemCrow 用 LangChain 组织 RDKit/PubChem/paper-qa 等工具；Coscientist 接入网页与机器人 API。</li>
+<li>与 LabScribe 的关系：工具调用模式一致，但都<strong>不处理摄像头/仪器读数/实验记录可追溯</strong>。</li>
+</ul>
+<hr />
+<h2 id="2-互补生态">2. 互补生态</h2>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>项目</th>
+<th>可借鉴点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实验编排/采集</td>
+<td><a href="https://github.com/bluesky/bluesky">bluesky/bluesky</a>（244★）</td>
+<td><code>start/event/stop</code> 文档流，适合把 LabScribe 事件总线标准化</td>
+</tr>
+<tr>
+<td>硬件抽象</td>
+<td><a href="https://github.com/PyLabRobot/pylabrobot">PyLabRobot/pylabrobot</a>（653★）、<a href="https://github.com/deepmodeling/Uni-Lab-OS">Uni-Lab-OS</a>（189★）、<a href="https://github.com/richardingham/octopus">Octopus</a>（23★）</td>
+<td>设备状态作为更高权威的证据源；实时监控走 websocket</td>
+</tr>
+<tr>
+<td>ELN/记录</td>
+<td><a href="https://github.com/elabftw/elabftw">eLabFTW</a>（1494★）、<a href="https://github.com/ComPlat/chemotion_ELN">chemotion ELN</a>（192★）</td>
+<td>记录导出 API、附件（原始帧）与审计字段</td>
+</tr>
+<tr>
+<td>视频异常检测</td>
+<td><a href="https://github.com/YihuaJerry/EventVAD">EventVAD</a>（543★）、<a href="https://github.com/lucazanella/lavad">LaVAD</a>（154★）</td>
+<td>training-free、LLM/VLM 驱动的事件/异常推理</td>
+</tr>
+<tr>
+<td>手物交互</td>
+<td><a href="https://github.com/AhmadDarKhalil/HOI-DETR">HOI-DETR</a>（219★）、<a href="https://github.com/oakink/OakInk">OakInk</a>（153★）</td>
+<td>更细粒度的「手-仪器」交互与遮挡判断</td>
+</tr>
+<tr>
+<td>科研 Agent</td>
+<td><a href="https://github.com/SakanaAI/AI-Scientist">SakanaAI/AI-Scientist</a>（15k★）</td>
+<td>长程多步循环、可复现实验管理；与 LabScribe 的「湿实验记录」互补</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-差异化定位">3. 差异化定位</h2>
+<p>LabScribe 的组合在调研中没有发现完全相同的开源实现：</p>
+<ol>
+<li><strong>连续帧 → 稳定读数 → 离散事件</strong>（而不是逐帧问答或纯模型分类）；</li>
+<li><strong>低置信度观测的待确认队列</strong>，人工确认后可回灌 Agent；</li>
+<li><strong>事件驱动工具调用</strong>，SOP 顺序/读数范围校验、推进步骤、异常告警；</li>
+<li><strong>记录 → 事件 → 原始帧</strong> 的强追溯（模型不能伪造 frame id）；</li>
+<li><strong>可复现的 100 场景基准</strong>，覆盖遮挡、检测丢帧、OCR 空帧，并统计事件 P/R/F1、读数准确率、端到端延迟与遮挡 recall。</li>
+</ol>
+<hr />
+<h2 id="4-deepseek-flash-端点验证2026-11-17">4. DeepSeek Flash 端点验证（2026-11-17）</h2>
+<p><code>GET https://api.deepseek.com/models</code> 返回：</p>
+<table>
+<thead>
+<tr>
+<th>模型 id</th>
+<th>名称</th>
+<th>上下文</th>
+<th>输入模态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deepseek-flash</code></td>
+<td>DeepSeek-V4.1-Flash</td>
+<td>1,048,576</td>
+<td><strong>text + image</strong></td>
+</tr>
+<tr>
+<td><code>deepseek-v4-pro</code></td>
+<td>DeepSeek-V4-Pro</td>
+<td>1,048,576</td>
+<td>text</td>
+</tr>
+</tbody>
+</table>
+<p>已实测：</p>
+<ul>
+<li><code>deepseek-flash</code> <strong>支持 OpenAI 风格 tool calling</strong>（返回 <code>tool_calls</code>，可驱动 LabScribe 的 8 个工具）；</li>
+<li><code>deepseek-flash</code> <strong>支持图片输入</strong>：对 Demo 原始帧提问，能识别仪器标签 <code>TITRATOR</code>、读数 <code>15.2</code>、有人存在且显示区被遮挡；</li>
+<li>因此本项目已将默认 Agent 模型切换为 <strong><code>deepseek-flash</code></strong>，仍可通过 <code>LABSCRIBE_LLM_MODEL</code> 覆盖。</li>
+</ul>
+<p>Flash 的图片能力给出一条低成本增强路线：<strong>不必先训练视觉模型，就能对低置信度帧做 VLM 二次判读</strong>。</p>
+<hr />
+<h2 id="5-建议的演进路线">5. 建议的演进路线</h2>
+<h3 id="p0低成本直接补强当前闭环">P0（低成本、直接补强当前闭环）</h3>
+<ol>
+<li><strong>Flash VLM 二次判读</strong>：对低置信度 pending 项提供「VLM 复核」按钮/API；VLM 返回仪器、读数、是否遮挡、是否有人，作为人工确认的辅助证据（不自动改状态）。</li>
+<li><strong>记录证据等级</strong>：在记录里标注 <code>evidence: ocr | detector | vlm | human</code>，并保留原始帧；这与 LabScript-AI 的「分层传感/权威证据」一致。</li>
+<li><strong>Agent 模型已切到 Flash</strong>，保留 fallback 与规划建议。</li>
+</ol>
+<h3 id="p1互操作与审计">P1（互操作与审计）</h3>
+<ol start="4">
+<li><strong>MCP Server</strong>：把 camera、events、records、SOP 暴露为 MCP tools/resources（参考 proteomics_lab_agent、lab-robot），让 Claude/Cursor 等外部 Agent 直接查询「仪器是否就绪」「最新读数」。</li>
+<li><strong>ELN 导出</strong>：对接 eLabFTW API，记录作为实验条目，<code>source_frame</code> 作为附件；支持人工签名/审计。</li>
+<li><strong>事件文档流</strong>：提供 Bluesky 风格的 <code>start/event/stop</code> 文档或 MQTT/WebSocket 订阅，方便接入编排系统。</li>
+</ol>
+<h3 id="p2更强的视觉理解">P2（更强的视觉理解）</h3>
+<ol start="7">
+<li><strong>VLM 步骤分类</strong>：用 Flash 对短帧窗口判断当前 SOP 步骤，与规则状态机融合——模型给语义判断，规则仍做确定性门禁（参考 NVIDIA SOP）。</li>
+<li><strong>手物交互/姿态</strong>：引入 HOI/pose 模型，改善「操作者是否真的在操作仪器」与遮挡判定。</li>
+<li><strong>真实场景评测</strong>：用 LabSuperVision 等真实实验室 VLM 基准校准；保留现有合成基准用于 CI。</li>
+</ol>
+<h3 id="p3执行扩展若未来加入控制">P3（执行扩展，若未来加入控制）</h3>
+<ol start="10">
+<li><strong>allow / ask / suspend 安全门禁</strong>：任何非只读工具（如控制仪器、弃用数据）都经过确定性策略；分层证据 + 人类兜底（参考 LabScript-AI）。</li>
+<li><strong>数字孪生/XR</strong> 与工具自动生成（LabOS）属于更大范围，不建议在记录 Agent 阶段引入。</li>
+</ol>
+<hr />
+<h2 id="6-明确不照搬">6. 明确不照搬</h2>
+<ul>
+<li><strong>一开始就微调 VLM</strong>（NVIDIA）：标注与算力成本高，先用 Flash API 验证价值，再决定是否自训。</li>
+<li><strong>机器人控制/协议生成</strong>（LabScript-AI、LabOS）：与「记录与审计」是不同产品边界，可通过 MCP/ELN 集成而不是重写。</li>
+<li><strong>纯 VLM 逐帧推理</strong>：成本高、时序不稳定；保留「轻量视觉 + 稳定器 + 规则状态机」，把 VLM 用在低置信度与语义步骤上更划算。</li>
+</ul></section>
+<footer>合并自 architecture.md, sop-graph.md, occlusion-calibration.md, related-work.md · 生成于 2026-11-22</footer>
+</main>
+<script>
+// Highlight the section currently in view in the side TOC.
+const links = Array.from(document.querySelectorAll('.toc a'));
+const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    links.forEach(a => a.classList.toggle('active', decodeURIComponent(a.hash.slice(1)) === e.target.id));
+  }
+}, { rootMargin: '-10% 0px -75% 0px' });
+targets.forEach(t => io.observe(t));
+</script>
+</body>
+</html>

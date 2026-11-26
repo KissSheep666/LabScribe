@@ -403,6 +403,8 @@ pre .codehilite, li .codehilite { background: #0a0f15; }
 <li><strong>遮挡判定</strong>：人框覆盖显示区 ≥ 30% 就不读，不做"猜一个"。</li>
 </ol>
 <blockquote>
+<p><code>display_occlusion_ratio = 0.30</code> 的实际标定实验与曲线见 <a href="occlusion-calibration.md"><code>docs/occlusion-calibration.md</code></a>。
+实测准确率在 30%–40% 之间断崖式下跌，0.30 落在悬崖前，是保守但站得住的选择。</p>
 <p><strong>类比：实习生被手挡住时会说"没看清"，而不是"我看到 0"。</strong></p>
 </blockquote>
 <h3 id="34-读数稳定器本项目最巧的一小段代码">3.4 读数稳定器（本项目最巧的一小段代码）</h3>
@@ -708,6 +710,11 @@ Planner guidance (deterministic, derived from the SOP):
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>SOP 目前是线性列表</strong>：<code>validate_step_order</code> 只放行"第一个未完成步骤"。
+把它改成带条件的图（分支/循环/回退），以及随之而来的 <code>run_state</code> 与决策分层，
+完整设计见 <a href="sop-graph.md"><code>docs/sop-graph.md</code></a>。这是<strong>提议稿，尚未实现</strong>。</p>
+</blockquote>
 <p><strong>最重要的门禁：<code>write_experiment_record</code> 不允许模型提供帧号和读数。</strong></p>
 <p>模型只能给一个 <code>event_id</code>。工具拿它去库里查事件，查不到直接报错；查到了就<strong>用事件里的真实字段</strong>填记录
 （<code>source_frame</code>、<code>reading</code>、<code>object_id</code> 全部反查），并用 <code>event_id|step_id</code> 作为幂等键。</p>

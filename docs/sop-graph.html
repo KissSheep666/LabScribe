@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1117'/><text x='32' y='44' font-size='28' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2337d0b0'>LS</text></svg>" />
+<title>LabScribe SOP 条件图设计（提议稿）</title>
+<style>
+
+:root { color-scheme: dark; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: #0d1117;
+  color: #c9d5e2;
+  font: 16px/1.78 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.35; color: #eef4fb; }
+h1 { font-size: 29px; margin: 0 0 20px; }
+h2 { font-size: 21px; margin: 38px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #24303d; }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; color: #9fb0c3; }
+p { margin: 10px 0; }
+a { color: #6cb6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid #24303d; margin: 30px 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 3px 0; }
+strong { color: #f2f7fd; }
+
+blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  background: #121b24;
+  border-left: 3px solid #37d0b0;
+  color: #bfd4e4;
+}
+blockquote p { margin: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+th, td { border: 1px solid #24303d; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #161f29; color: #eaf2fa; }
+tr:nth-child(even) td { background: #101720; }
+
+code {
+  font-family: Consolas, "Cascadia Code", Menlo, monospace;
+  font-size: 0.88em;
+  background: #18222d;
+  color: #a9e6d4;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #0a0f15;
+  border: 1px solid #24303d;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.62;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+
+img { max-width: 100%; display: block; margin: 16px auto; border: 1px solid #24303d; border-radius: 4px; }
+
+footer {
+  max-width: 880px;
+  margin: 42px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #24303d;
+  color: #7b8b9d;
+  font-size: 13px;
+}
+
+@media print {
+  body { background: #fff; color: #111; padding: 0; }
+  h1, h2, h3, h4, strong { color: #000; }
+  pre, code, table, blockquote { background: #f6f8fa; color: #111; border-color: #ddd; }
+  a { color: #0b5cad; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #6e7681 }
+.codehilite { background: #0d1117; color: #E6EDF3 }
+.codehilite .c { color: #8B949E; font-style: italic } /* Comment */
+.codehilite .err { color: #F85149 } /* Error */
+.codehilite .esc { color: #E6EDF3 } /* Escape */
+.codehilite .g { color: #E6EDF3 } /* Generic */
+.codehilite .k { color: #FF7B72 } /* Keyword */
+.codehilite .l { color: #A5D6FF } /* Literal */
+.codehilite .n { color: #E6EDF3 } /* Name */
+.codehilite .o { color: #FF7B72; font-weight: bold } /* Operator */
+.codehilite .x { color: #E6EDF3 } /* Other */
+.codehilite .p { color: #E6EDF3 } /* Punctuation */
+.codehilite .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.codehilite .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.codehilite .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FFA198 } /* Generic.Error */
+.codehilite .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.codehilite .go { color: #8B949E } /* Generic.Output */
+.codehilite .gp { color: #8B949E } /* Generic.Prompt */
+.codehilite .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #79C0FF } /* Generic.Subheading */
+.codehilite .gt { color: #FF7B72 } /* Generic.Traceback */
+.codehilite .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.codehilite .kc { color: #79C0FF } /* Keyword.Constant */
+.codehilite .kd { color: #FF7B72 } /* Keyword.Declaration */
+.codehilite .kn { color: #FF7B72 } /* Keyword.Namespace */
+.codehilite .kp { color: #79C0FF } /* Keyword.Pseudo */
+.codehilite .kr { color: #FF7B72 } /* Keyword.Reserved */
+.codehilite .kt { color: #FF7B72 } /* Keyword.Type */
+.codehilite .ld { color: #79C0FF } /* Literal.Date */
+.codehilite .m { color: #A5D6FF } /* Literal.Number */
+.codehilite .s { color: #A5D6FF } /* Literal.String */
+.codehilite .na { color: #E6EDF3 } /* Name.Attribute */
+.codehilite .nb { color: #E6EDF3 } /* Name.Builtin */
+.codehilite .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.codehilite .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #FFA657 } /* Name.Entity */
+.codehilite .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.codehilite .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #FF7B72 } /* Name.Namespace */
+.codehilite .nx { color: #E6EDF3 } /* Name.Other */
+.codehilite .py { color: #79C0FF } /* Name.Property */
+.codehilite .nt { color: #7EE787 } /* Name.Tag */
+.codehilite .nv { color: #79C0FF } /* Name.Variable */
+.codehilite .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.codehilite .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.codehilite .w { color: #6E7681 } /* Text.Whitespace */
+.codehilite .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #A5D6FF } /* Literal.Number.Float */
+.codehilite .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #79C0FF } /* Literal.String.Affix */
+.codehilite .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.codehilite .sc { color: #A5D6FF } /* Literal.String.Char */
+.codehilite .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.codehilite .sd { color: #A5D6FF } /* Literal.String.Doc */
+.codehilite .s2 { color: #A5D6FF } /* Literal.String.Double */
+.codehilite .se { color: #79C0FF } /* Literal.String.Escape */
+.codehilite .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.codehilite .si { color: #A5D6FF } /* Literal.String.Interpol */
+.codehilite .sx { color: #A5D6FF } /* Literal.String.Other */
+.codehilite .sr { color: #79C0FF } /* Literal.String.Regex */
+.codehilite .s1 { color: #A5D6FF } /* Literal.String.Single */
+.codehilite .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.codehilite .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.codehilite .vc { color: #79C0FF } /* Name.Variable.Class */
+.codehilite .vg { color: #79C0FF } /* Name.Variable.Global */
+.codehilite .vi { color: #79C0FF } /* Name.Variable.Instance */
+.codehilite .vm { color: #79C0FF } /* Name.Variable.Magic */
+.codehilite .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.codehilite { background: #0a0f15; }
+.codehilite pre { margin: 0; padding: 0; border: 0; background: none; }
+pre .codehilite, li .codehilite { background: #0a0f15; }
+
+</style>
+</head>
+<body>
+<main>
+<h1 id="labscribe-sop-条件图设计提议稿">LabScribe SOP 条件图设计（提议稿）</h1>
+<blockquote>
+<p><strong>状态：提议，尚未实现。</strong>
+本文描述的 <code>transitions</code> / <code>run_state</code> / <code>ConditionEvaluator</code> / <code>labscribe sop graph</code> 都还不存在于代码中。
+当前实现仍是线性列表：<code>labscribe/schema.py::SOP.steps</code>，<code>validate_step_order</code> 只放行"第一个未完成步骤"。
+写这份文档的目的是把"要不要改、怎么改、怎么验证"讲清楚，而不是宣布它已经可用。</p>
+</blockquote>
+<p>一句话对照：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>现状（线性 SOP）</th>
+<th>本文提议（条件图）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构</td>
+<td><code>steps</code> 列表</td>
+<td>节点 = 步骤，边 = 带条件标签的转移</td>
+</tr>
+<tr>
+<td>推进</td>
+<td>只认"第一个未完成步骤"</td>
+<td>存 <code>current_step</code>，查它的合法出边</td>
+</tr>
+<tr>
+<td>重复</td>
+<td>主键 + 完成集合，事实上只能一次</td>
+<td><code>visits</code> 计数 + <code>max_visits</code></td>
+</tr>
+<tr>
+<td>分支</td>
+<td>无法表达</td>
+<td>同一步可以有多条出边</td>
+</tr>
+<tr>
+<td>决策</td>
+<td>没有决策，只有"下一步"</td>
+<td>规则判确定的，模型判语义的</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-问题线性-sop-假设不成立">1. 问题：线性 SOP 假设不成立</h2>
+<h3 id="11-现在的实现">1.1 现在的实现</h3>
+<p><code>labscribe/schema.py</code> 里，一个 SOP 就是一串步骤：</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SOP</span><span class="p">:</span>
+    <span class="n">experiment_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">steps</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SOPStep</span><span class="p">]</span>
+</code></pre></div>
+
+<p><code>labscribe/agent/tools.py::validate_step_order</code> 的判定只有这一条：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">expected</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sop</span><span class="o">.</span><span class="n">steps</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">completed</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+<p>也就是说：<strong>"下一步"永远等于"第一个没做完的步骤"，只允许它。</strong></p>
+<h3 id="12-真实流程不是一条直线">1.2 真实流程不是一条直线</h3>
+<p>实验室里至少有四类结构是列表表达不了的：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>例子</th>
+<th>列表模型的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分支 branch</td>
+<td>终点清晰 → 记录；终点模糊 → 复核</td>
+<td>只能有一条"next"</td>
+</tr>
+<tr>
+<td>循环 loop</td>
+<td>冲洗 3 次</td>
+<td>第二次进入被当成重复</td>
+</tr>
+<tr>
+<td>回退 rollback</td>
+<td>复核完回到"判断终点"</td>
+<td>完成过的步骤无法再次推进</td>
+</tr>
+<tr>
+<td>并行 parallel</td>
+<td>两个通道同时处理</td>
+<td>只能串行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-一个具体的失败例子">1.3 一个具体的失败例子</h3>
+<p>假设滴定 SOP 的 S4 是"判断终点"，它有三个结局：</p>
+<ul>
+<li>S5 记录结果（终点清晰）</li>
+<li>S6 指示剂复核（终点模糊）</li>
+<li>S7 异常上报（读数超限）</li>
+</ul>
+<p>并且 S6 复核完成后要<strong>回到 S4</strong> 再判断一次。</p>
+<p>当 S1–S3 已完成时，<code>expected</code> 是 S4。此时操作者请求 S6：</p>
+<div class="codehilite"><pre><span></span><code>validate_step_order("S6") → { "allowed": False,
+                              "message": "out of order: expected step S4 (...)" }
+</code></pre></div>
+
+<p><strong>系统不会崩溃，这才是最麻烦的地方。</strong> 它只是安静地拒绝了一个正确操作，操作者卡在 S4，
+表现上像是"Agent 不会干活"，实际是门禁只认识直线。</p>
+<h3 id="14-四个被写死的假设">1.4 四个被写死的假设</h3>
+<table>
+<thead>
+<tr>
+<th>假设</th>
+<th>写死在哪</th>
+<th>现实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) 每步只发生一次</td>
+<td><code>step_state</code> 的 <code>PRIMARY KEY (experiment_id, session_id, step_id)</code></td>
+<td>冲洗、复核会重复</td>
+</tr>
+<tr>
+<td>(b) S4 之后一定是 S5</td>
+<td><code>steps</code> 列表顺序</td>
+<td>可能是 S5/S6/S7</td>
+</tr>
+<tr>
+<td>(c) 不能回退</td>
+<td>完成集合只增不减</td>
+<td>复核后回 S4</td>
+</tr>
+<tr>
+<td>(d) 没有条件</td>
+<td>没有字段能写"什么情况下走哪条"</td>
+<td>终点清晰度是核心判断</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15-第二个独立障碍数据库主键">1.5 第二个独立障碍：数据库主键</h3>
+<p>即使把 <code>validate_step_order</code> 改成图，也还不够。<code>labscribe/store/db.py</code> 里：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">step_state</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">experiment_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">session_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">step_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">completed_at</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">experiment_id</span><span class="p">,</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">step_id</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<p><code>mark_step_complete</code> 用的是 <code>INSERT OR REPLACE</code>。同一个步骤完成第二次时，不是新增一条记录，
+而是<strong>覆盖第一次的 <code>completed_at</code></strong>；<code>completed_steps</code> 又按步骤去重返回。
+所以从物理上就无法留下"S8 来过三次"的证据。</p>
+<blockquote>
+<p><strong>类比：单行道上的打卡机。</strong> 同一个站只能打一次卡，第二次经过时它把第一次的时间改掉。
+你想修的是"路线图"，但打卡机本身也不支持回头。</p>
+</blockquote>
+<p>结论：结构改造必须同时动"图的数据结构"和"运行状态表"，只改工具函数属于治标。</p>
+<hr />
+<h2 id="2-两个不同的问题重要区分">2. 两个不同的问题（重要区分）</h2>
+<p>这是整份设计里最需要说清楚的一点：<strong>结构问题和决策问题不是一回事。</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>结构问题（能不能去）</th>
+<th>决策问题（该去哪）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td>图的可达性：有没有这条边</td>
+<td>语义判断：现在算不算"终点已到"</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>S4 有没有到 S6 的边</td>
+<td>最近 2 秒的读数斜率算不算走平</td>
+</tr>
+<tr>
+<td>谁来解</td>
+<td>代码查表，确定性、可单测</td>
+<td>规则或模型</td>
+</tr>
+<tr>
+<td>失败表现</td>
+<td>正确操作被拒（allowed=False）</td>
+<td>选错分支（走了 S5，其实是 S6）</td>
+</tr>
+<tr>
+<td>需要 AI 吗</td>
+<td><strong>不需要</strong></td>
+<td>需要</td>
+</tr>
+</tbody>
+</table>
+<p>顺序不能反。<strong>如果结构问题没解决，模型的判断只会被门禁拒掉</strong>：模型说"应该去 S6"，
+<code>validate_step_order</code> 回答"只能去 S4"，于是模型什么也做不了。</p>
+<p>这也解释了现在 Agent 为什么显得窄：一个线性的 5 步 SOP 根本没有岔路口，
+模型能做的只有"按顺序点名"，判断力没有用武之地。结构先打开，决策才有意义（详见 <a href="#7-决策分层三类条件谁来判断">§7</a>）。</p>
+<hr />
+<h2 id="3-目标形态带条件的图">3. 目标形态：带条件的图</h2>
+<p>定义很朴素：</p>
+<ul>
+<li><strong>节点 Node = 一个步骤</strong>（<code>SOPStep</code>）。</li>
+<li><strong>边 Edge = 一条转移</strong>（<code>Transition</code>），边上挂一个<strong>条件标签</strong>。</li>
+</ul>
+<p>下面是一个比现有 <code>data/sop/titration.yaml</code> 多几步的假设流程（现有文件只有 S1–S5，没有 S6–S9），
+用来展示分支、回退和自环：</p>
+<div class="codehilite"><pre><span></span><code>                    ┌─ endpoint_clear ──────────► S5 记录结果 ─┐
+                    │                                          │
+S1→S2→S3→S4 ────────┼─ endpoint_ambiguous ──────► S6 指示剂复核 ─┼─► S8 清洗与复位
+   判断终点         │          │                               │        │
+                    │          └─ review_done（回退）► S4       │        ├─ rinse_count_lt_3 ─► S8（自环）
+                    │                                          │        │
+                    └─ reading_out_of_range ──► S7 异常上报 ───┘        └─ rinse_count_gte_3 ► S9 结束
+</code></pre></div>
+
+<p>同样的信息，用表格更精确：</p>
+<table>
+<thead>
+<tr>
+<th>从</th>
+<th>条件标签 <code>when</code></th>
+<th>到</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S4</td>
+<td><code>endpoint_clear</code></td>
+<td>S5</td>
+<td>读数斜率趋零、颜色稳定</td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>endpoint_ambiguous</code></td>
+<td>S6</td>
+<td>颜色有变化但读数未稳</td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>reading_out_of_range</code></td>
+<td>S7</td>
+<td>超出 <code>events.limits</code></td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>review_done</code></td>
+<td>S4</td>
+<td>复核完成，回到判断</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>—（无条件）</td>
+<td>S8</td>
+<td>记录完进入清洗</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>—（无条件）</td>
+<td>S8</td>
+<td>上报后进入清洗</td>
+</tr>
+<tr>
+<td>S8</td>
+<td><code>rinse_count_lt_3</code></td>
+<td>S8</td>
+<td>还要再冲一次</td>
+</tr>
+<tr>
+<td>S8</td>
+<td><code>rinse_count_gte_3</code></td>
+<td>S9</td>
+<td>冲洗完成</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>类比：地铁线路图，不是时刻表。</strong> 图只告诉你"这一站能到哪些下一站"，不规定你必须几点坐哪班车；
+走哪条线由当前情况（条件）决定。</p>
+</blockquote>
+<hr />
+<h2 id="4-数据结构改动">4. 数据结构改动</h2>
+<h3 id="41-字段">4.1 字段</h3>
+<p><code>SOPStep</code> 增加两个字段，<code>SOP</code> 增加起点和两个小工具方法：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOPStep</code></td>
+<td><code>transitions: list[Transition]</code></td>
+<td>从本步出发的合法边；空表示无出边</td>
+</tr>
+<tr>
+<td><code>SOPStep</code></td>
+<td><code>max_visits: int \| None</code></td>
+<td>最多进入几次；<code>None</code> 表示不限制</td>
+</tr>
+<tr>
+<td><code>SOP</code></td>
+<td><code>start: str \| None</code></td>
+<td>起始步骤；缺省取 <code>steps[0]</code>（兼容旧文件）</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>to: str</code></td>
+<td>目标步骤 id</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>when: str</code></td>
+<td><strong>条件标签</strong>，不是表达式</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td><code>description: str</code></td>
+<td>给人看的解释，进入审计与 prompt</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-示意代码">4.2 示意代码</h3>
+<div class="codehilite"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Transition</span><span class="p">:</span>
+    <span class="n">to</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">when</span><span class="p">:</span> <span class="nb">str</span>                       <span class="c1"># 标签，如 "endpoint_clear"，不是 "reading &gt; 14"</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SOPStep</span><span class="p">:</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">instruction</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">transitions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Transition</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">max_visits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># ... 其余字段不变</span>
+</code></pre></div>
+
+<p><code>SOP</code> 上的两个 helper 只做查表，不含判断逻辑：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">allowed_next</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_step</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Transition</span><span class="p">]:</span> <span class="o">...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_terminal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_step</span><span class="p">(</span><span class="n">step_id</span><span class="p">)</span><span class="o">.</span><span class="n">transitions</span>
+</code></pre></div>
+
+<h3 id="43-when-是标签不是表达式">4.3 <code>when</code> 是标签，不是表达式</h3>
+<p>这是一个<strong>刻意的限制</strong>。不要写：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="s">"reading</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">14"</span><span class="w">     </span><span class="c1"># 不做这个</span>
+</code></pre></div>
+
+<p>原因有三条：</p>
+<ol>
+<li>表达式会把业务逻辑散进 YAML，改一个阈值要改数据文件，且难以单测；</li>
+<li>表达式无法交给模型判断——模型能理解"终点是否清晰"，但没法可靠地替你求值一个字符串；</li>
+<li>标签是一个稳定接口：代码可以注册求值器，模型可以按标签讨论，日志可以按标签统计。</li>
+</ol>
+<p>标签到"谁来判"的映射见 <a href="#7-决策分层三类条件谁来判断">§7</a>。</p>
+<h3 id="44-yaml-形态">4.4 YAML 形态</h3>
+<p>只展示有结构变化的部分（S1–S3、S5、S7、S9 的正文省略）：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">experiment_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exp-titration</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"2.0"</span>
+<span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S1</span>
+<span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S4</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">判断终点</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S5</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">endpoint_clear</span><span class="p p-Indicator">,</span><span class="nt">     description</span><span class="p">:</span><span class="w"> </span><span class="nv">读数斜率趋零且颜色稳定</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S6</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">endpoint_ambiguous</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">颜色有变化但读数未稳</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S7</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">reading_out_of_range</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">超出 events.limits</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S6</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">指示剂复核</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S4</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">review_done</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">复核完成，回到终点判断</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S8</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">清洗与复位</span>
+<span class="w">    </span><span class="nt">max_visits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S8</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">rinse_count_lt_3</span><span class="p p-Indicator">,</span><span class="nt">  description</span><span class="p">:</span><span class="w"> </span><span class="nv">还需要再冲洗一次</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">S9</span><span class="p p-Indicator">,</span><span class="nt"> when</span><span class="p">:</span><span class="w"> </span><span class="nv">rinse_count_gte_3</span><span class="p p-Indicator">,</span><span class="nt"> description</span><span class="p">:</span><span class="w"> </span><span class="nv">冲洗完成</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+
+<p>注意 S8 的 <code>max_visits: 3</code>：第一次进入算 1 次，自环两次后 <code>visits=3</code>，
+<code>rinse_count_gte_3</code> 成立，走 S9。自环和上限都要能被测试（见 <a href="#10-验证清单">§10</a>）。</p>
+<hr />
+<h2 id="5-状态管理">5. 状态管理</h2>
+<h3 id="51-为什么要新表">5.1 为什么要新表</h3>
+<p><code>step_state</code> 回答的是"哪些步骤做过"，而图需要回答两个新问题：</p>
+<ul>
+<li><strong>我现在在哪？</strong>（位置）</li>
+<li><strong>这一步来了几次、按什么顺序来的？</strong>（次数与路径）</li>
+</ul>
+<p><code>step_state</code> 的主键从物理上禁止重复，<code>INSERT OR REPLACE</code> 还会覆盖时间戳，
+所以不是加两列能解决的。新增一张按"一次实验运行"组织的表：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>TEXT PK</td>
+<td>一次运行的主键</td>
+</tr>
+<tr>
+<td><code>experiment_id</code></td>
+<td>TEXT</td>
+<td>对应哪个 SOP</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>TEXT</td>
+<td>最近一次触碰它的视觉会话</td>
+</tr>
+<tr>
+<td><code>current_step</code></td>
+<td>TEXT</td>
+<td>当前所在步骤，显式存储</td>
+</tr>
+<tr>
+<td><code>visits</code></td>
+<td>JSON</td>
+<td>各步骤进入次数，如 <code>{"S8": 2}</code></td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>JSON</td>
+<td>实际走过的步骤序列，如 <code>["S1","S2","S3","S4","S6","S4","S5"]</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td><code>running</code> / <code>done</code> / <code>aborted</code></td>
+</tr>
+<tr>
+<td><code>started</code> / <code>updated</code></td>
+<td>REAL</td>
+<td>起止时间，便于统计与清理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-位置必须显式存">5.2 位置必须显式存</h3>
+<p>旧模型里"当前位置"是<strong>推</strong>出来的：第一个不在 <code>completed</code> 里的步骤。
+有了回退和循环后，"第一个未完成"不再唯一——S4 去过两次，它算完成还是没完成？
+显式存 <code>current_step</code> 就没有这个歧义：位置是事实，不是推断。</p>
+<h3 id="53-path-是可审计的轨迹">5.3 <code>path</code> 是可审计的轨迹</h3>
+<p><code>visits</code> 只给次数，<code>path</code> 给顺序，两者互补。一次带复核和冲洗的实验可能是：</p>
+<div class="codehilite"><pre><span></span><code>S1 → S2 → S3 → S4 → S6 → S4 → S5 → S8 → S8 → S8 → S9
+</code></pre></div>
+
+<p>只看 <code>{"S4": 2, "S8": 3}</code> 不知道是先复核还是先记录；只看路径又不好做上限判断。
+所以两个都存。事故复盘时，<code>path</code> 就是"他实际怎么走的"的直接证据。</p>
+<h3 id="54-跨会话怎么算">5.4 跨会话怎么算</h3>
+<p>现有实现用 <code>progress:&lt;experiment_id&gt;</code> 让 SOP 进度跨视觉会话保留（人走开 1.2 秒再回来，
+实验不重做）。<code>run_state</code> 延续同一语义：新建运行时写一行，之后按"该实验进行中的 run"查找；
+<code>session_id</code> 只记录最近是哪个摄像头会话碰过它，不参与定位。<strong>会话 ≠ 实验</strong>这条原则不变。</p>
+<hr />
+<h2 id="6-工具接口的语义变化核心">6. 工具接口的语义变化（核心）</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>现在</th>
+<th>提议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_sop_step("next")</code></td>
+<td>返回<strong>一个</strong> next 步骤</td>
+<td>返回 <code>current_step</code> + <code>candidates</code>（所有合法出边）</td>
+</tr>
+<tr>
+<td><code>validate_step_order</code></td>
+<td>比较"是否等于第一个未完成步骤"</td>
+<td>查边："从 current_step 到目标步有没有边" + <code>max_visits</code></td>
+</tr>
+<tr>
+<td><code>advance_sop_step</code></td>
+<td>标记完成，next = 第一个未完成</td>
+<td>更新 <code>current_step</code> / <code>path</code> / <code>visits</code>，返回新的 <code>candidates</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>get_sop_step("next")</code> 的返回从"一个答案"变成"一组合法选项"：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"current_step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S4"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"candidates"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S5"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"endpoint_clear"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S6"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"endpoint_ambiguous"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"when"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading_out_of_range"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolvable"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>resolvable</code> 表示这条边能否被确定性规则直接判掉；<code>false</code> 意味着需要语义判断。</p>
+<h3 id="61-validate_step_order-变成边查找">6.1 <code>validate_step_order</code> 变成边查找</h3>
+<p>新判定只有两步：</p>
+<ol>
+<li><code>current_step</code> 到请求步骤是否存在一条边；</li>
+<li>目标步骤的 <code>visits</code> 是否已经达到 <code>max_visits</code>。</li>
+</ol>
+<p>旧返回里的 <code>already_completed</code> 概念在 P3 之后应当消失——图里没有"完成过就不能再来"，
+只有"这条边通不通、次数超没超"。</p>
+<h3 id="62-下一步从单数变复数">6.2 "下一步"从单数变复数</h3>
+<p>这是对 prompt 影响最大的一处。以前模型看到的是"下一步是 S4"，现在看到的是
+"你在 S4，可以去 S5/S6/S7，其中 S7 已经被规则判定为真"。</p>
+<blockquote>
+<p><strong>类比：从"报幕员"变成"岔路口的向导"。</strong> 报幕员只需要念下一句台词；向导要说明有几条路、
+每条路通向哪里，再把选择权交给能看懂路况的人。</p>
+</blockquote>
+<hr />
+<h2 id="7-决策分层三类条件谁来判断">7. 决策分层（三类条件，谁来判断）</h2>
+<p>图只提供"可选边"，不提供"选哪条"。选哪条按条件类型分工：</p>
+<table>
+<thead>
+<tr>
+<th>条件标签</th>
+<th>类型</th>
+<th>谁判断</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reading_out_of_range</code></td>
+<td>确定性</td>
+<td>代码</td>
+<td>当前读数与 <code>events.limits</code> 比较</td>
+</tr>
+<tr>
+<td><code>rinse_count_lt_3</code> / <code>rinse_count_gte_3</code></td>
+<td>确定性</td>
+<td>代码</td>
+<td><code>visits["S8"]</code> 与常量比较</td>
+</tr>
+<tr>
+<td><code>endpoint_clear</code></td>
+<td>语义</td>
+<td>模型</td>
+<td>最近 N 帧的读数斜率 + 颜色比例趋势</td>
+</tr>
+<tr>
+<td><code>endpoint_ambiguous</code></td>
+<td>语义</td>
+<td>模型</td>
+<td>同上，处于边界情况</td>
+</tr>
+<tr>
+<td><code>review_done</code></td>
+<td>事件驱动</td>
+<td>代码</td>
+<td>是否已有复核完成事件</td>
+</tr>
+</tbody>
+</table>
+<p>求值器的形状很简单：能判就返回 <code>True/False</code>，判不了就返回 <code>None</code>，表示"问模型"。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConditionEvaluator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">RunContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"reading_out_of_range"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ctx</span><span class="o">.</span><span class="n">reading</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ctx</span><span class="o">.</span><span class="n">limits</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">reading</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"rinse_count_gte_3"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ctx</span><span class="o">.</span><span class="n">visits</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"S8"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"endpoint_clear"</span><span class="p">,</span> <span class="s2">"endpoint_ambiguous"</span><span class="p">}:</span>
+            <span class="k">return</span> <span class="kc">None</span>          <span class="c1"># 语义条件，交给模型</span>
+        <span class="k">return</span> <span class="kc">None</span>              <span class="c1"># 未登记的条件一律不擅自判</span>
+</code></pre></div>
+
+<h3 id="71-agent-回合的顺序">7.1 Agent 回合的顺序</h3>
+<ol>
+<li>图给出 <code>candidates</code>（合法出边集合）；</li>
+<li><code>ConditionEvaluator</code> 先判能判的，<strong>异常类条件优先级最高</strong>；</li>
+<li>只剩未判定的语义边交给模型；</li>
+<li>模型选完之后，仍然要过 <code>validate_step_order</code>——它只能选图里的边。</li>
+</ol>
+<p><strong>模型永远不能离开图。</strong> 图是护栏，模型是在护栏内做选择的人；没有"模型觉得该去 S9 就去 S9"这回事。</p>
+<h3 id="72-规则优先于模型">7.2 规则优先于模型</h3>
+<p>如果 <code>reading_out_of_range</code> 成立，就应走 S7，即使模型说"终点清晰"。</p>
+<p>这不是不信任模型，而是优先级设计：读数超限是<strong>不可协商的安全事实</strong>，语义判断只在安全边界内有效。
+实现上，异常命中时 S4 的其他出边在本次决策中不可选；模型若仍请求 S5，
+<code>validate_step_order</code> 返回 <code>allowed=False</code>，reason 记为 <code>priority_rule: reading_out_of_range</code>，
+并把这次覆盖写进 <code>agent_steps</code>，方便事后解释"为什么没听模型的"。</p>
+<blockquote>
+<p><strong>类比：飞行员和自动驾驶。</strong> 自动驾驶可以选航线，但"发动机过热"告警一响，
+就必须先执行检查单，不能因为算法觉得"前方天气不错"而忽略。</p>
+</blockquote>
+<hr />
+<h2 id="8-图的来源显式标注-vs-文字提取">8. 图的来源：显式标注 vs 文字提取</h2>
+<h3 id="81-默认来源是显式标注">8.1 默认来源是显式标注</h3>
+<p><strong>SOP 的图由 SOP 自己声明</strong>，写进 YAML，放在 git 里：可评审、可 diff、可签名。
+运行时只读这份已经确认的 YAML，<strong>绝不调用模型来决定图长什么样</strong>。</p>
+<h3 id="82-文字提取只用于离线起草">8.2 文字提取只用于离线起草</h3>
+<p>有些 SOP 只有一段自然语言。可以用模型离线抽一版<strong>草稿</strong>，但草稿必须：</p>
+<ul>
+<li>每条边带 <code>source</code> 标签；</li>
+<li>每条边引用原文句子（<code>cite</code>）；</li>
+<li>由人确认或修改后，才允许进入运行时。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>source</code></th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sop_text</code></td>
+<td>原文直接支持</td>
+</tr>
+<tr>
+<td><code>inferred</code></td>
+<td>由原文两句合并推理得出</td>
+</tr>
+<tr>
+<td><code>implicit</code></td>
+<td>原文没写，但属于通用安全/物理约束</td>
+</tr>
+<tr>
+<td><code>inferred_video</code></td>
+<td>从示范视频的动作序列推断</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="nt">transitions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S5</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">endpoint_clear</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sop_text</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"读数稳定且颜色不再变化时判定终点"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S6</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">endpoint_ambiguous</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inferred</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"颜色变化时应复核指示剂"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S7</span>
+<span class="w">        </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reading_out_of_range</span>
+<span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">implicit</span>
+<span class="w">        </span><span class="nt">cite</span><span class="p">:</span><span class="w"> </span><span class="s">"（原文未写，按</span><span class="nv"> </span><span class="s">events.limits</span><span class="nv"> </span><span class="s">通用安全规则补充）"</span>
+</code></pre></div>
+
+<h3 id="83-规则文本没写就不猜">8.3 规则：文本没写就不猜</h3>
+<p>宁可少一条边，也不要多一条猜出来的边。</p>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>后果</th>
+<th>发现难度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>漏一条边</td>
+<td><code>validate_step_order</code> 拒绝，操作者立刻卡住</td>
+<td><strong>低</strong>，当场暴露、当天修</td>
+</tr>
+<tr>
+<td>猜错一条边</td>
+<td>错误动作被"合法"放行</td>
+<td><strong>高</strong>，可能跑几百次都不报错</td>
+</tr>
+</tbody>
+</table>
+<p>漏边是显性失败，猜错是隐性放行。两种错误的代价不对称，所以默认选择保守：
+<strong>没有原文或明确规范支持的边，不写进图。</strong></p>
+<hr />
+<h2 id="9-迁移路径4-步每步可独立测试">9. 迁移路径（4 步，每步可独立测试）</h2>
+<p>改造不能一次推倒重来。分成四步，每一步都能单独合并、单独验证：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>改什么</th>
+<th>行为差异</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P1</strong></td>
+<td><code>SOPStep.transitions</code> + 解析；未声明时自动补 <code>{to: next}</code></td>
+<td>现有线性 YAML 完全不变</td>
+<td>极低</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td>新增 <code>run_state</code> 表；<code>advance_sop_step</code> 双写</td>
+<td>仍读旧状态，只多写一份轨迹</td>
+<td>双写不一致</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td><code>get_sop_step</code> / <code>validate_step_order</code> 改读 <code>run_state.current_step</code></td>
+<td>返回从"一个步骤"变为"current + candidates"</td>
+<td>工具返回值需兼容</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td>加 <code>ConditionEvaluator</code> + 分支版 <code>titration.yaml</code></td>
+<td>第一次真正出现分支，Agent 开始做选择</td>
+<td>语义判断质量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="91-p1-的关键隐式链">9.1 P1 的关键：隐式链</h3>
+<p><code>_sop_from_dict</code> 解析时，如果某个步骤<strong>没有声明</strong> <code>transitions</code>，就按列表顺序自动补：</p>
+<div class="codehilite"><pre><span></span><code>S1 → S2 → S3 → S4 → S5        （每一步补一条无条件边）
+</code></pre></div>
+
+<p>这让现有的 <code>data/sop/titration.yaml</code> 和 <code>spectrophotometry.yaml</code> <strong>一行不改</strong>继续工作。
+<strong>隐式链是让迁移非破坏的那块桥板</strong>：先让数据结构支持图，再逐步把真正的分支显式写出来。</p>
+<p>需要提醒的是，隐式链只是兼容手段，不是目标形态：P4 之后新写的 SOP 应显式声明；
+一个文件里"部分步骤显式、部分步骤隐式"虽然能解析，但容易补出意料之外的边，
+解析器应当给出 warning。</p>
+<h3 id="92-各阶段的验收方式">9.2 各阶段的验收方式</h3>
+<ul>
+<li>P1：跑现有线性 SOP 测试，<code>allowed</code> 序列与改造前逐项一致；</li>
+<li>P2：对比 <code>step_state</code> 与 <code>run_state.path</code>，确认双写一致；</li>
+<li>P3：用同一批事件回放，确认 <code>current_step</code> 推进与旧的"第一个未完成"一致；</li>
+<li>P4：只在新分支 SOP 上启用，用测试用例覆盖三条出边、回退与自环。</li>
+</ul>
+<hr />
+<h2 id="10-验证清单">10. 验证清单</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>输入</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性兼容</td>
+<td>现有 <code>titration.yaml</code>，依次 S1–S5</td>
+<td>与旧版结果一致，全部 <code>allowed=True</code></td>
+</tr>
+<tr>
+<td>分支可达</td>
+<td><code>current_step=S4</code>，分别请求 S5/S6/S7</td>
+<td>三条都是 <code>allowed=True</code></td>
+</tr>
+<tr>
+<td>越界拒绝</td>
+<td><code>current_step=S4</code>，请求 S9</td>
+<td><code>allowed=False</code>，并列出合法候选</td>
+</tr>
+<tr>
+<td>循环上限</td>
+<td>S8 已访问 <code>max_visits</code> 次后再次请求 S8</td>
+<td><code>allowed=False</code>，reason 指向 <code>max_visits</code></td>
+</tr>
+<tr>
+<td>自环计数</td>
+<td>S8 连续自环</td>
+<td><code>visits["S8"]</code> 每次 +1，<code>path</code> 每次都留痕</td>
+</tr>
+<tr>
+<td>路径审计</td>
+<td>走一次"分支 + 回退 + 自环"</td>
+<td><code>path</code> 与人工记录逐项一致</td>
+</tr>
+<tr>
+<td>图外选择</td>
+<td><code>current_step=S4</code>，模型选择 S9</td>
+<td><code>validate_step_order</code> 拒绝，模型不能越图</td>
+</tr>
+<tr>
+<td>规则优先</td>
+<td>读数超限，同时模型称 <code>endpoint_clear</code></td>
+<td>强制 S7；若模型请求 S5 则拒绝并记录覆盖原因</td>
+</tr>
+</tbody>
+</table>
+<p>最后两条是这份设计的安全底线：<strong>图约束模型，规则约束图内的选择。</strong></p>
+<hr />
+<h2 id="11-明确不做">11. 明确不做</h2>
+<p>本节同样是提议的一部分——先说清楚不做什么，避免设计无限膨胀。</p>
+<table>
+<thead>
+<tr>
+<th>不做</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不引入 BPMN / 工作流引擎</td>
+<td>200 步以内的实验 SOP，邻接表 + 条件标签足够；上引擎是杀鸡用牛刀，还引入新部署依赖</td>
+</tr>
+<tr>
+<td>不做可视化编辑器</td>
+<td>手写 YAML + <code>labscribe sop graph &lt;id&gt;</code> 打印文本图，已经够评审和排错</td>
+</tr>
+<tr>
+<td>不把条件写成可执行表达式</td>
+<td><code>when: "reading &gt; 14"</code> 会把业务逻辑散进数据文件，且无法交给模型判断</td>
+</tr>
+<tr>
+<td>不在运行时用模型生成图</td>
+<td>图必须可评审、可 diff、可签名；运行时只消费已确认的 YAML</td>
+</tr>
+</tbody>
+</table>
+<p>关于 <code>labscribe sop graph &lt;id&gt;</code>：它同样<strong>尚未实现</strong>，设计上只是把邻接表按文本缩进打印出来，
+方便在评审时快速看出"哪些步骤是死胡同、哪些条件没有出边"。</p>
+<blockquote>
+<p><strong>类比：不用为了画一条 8 步的滴定流程去学整套 BPMN。</strong> 一张手绘线路图能解决的问题，
+不需要引入一个需要专门培训的建模工具。</p>
+</blockquote>
+<hr />
+<h2 id="12-这一步对-agent-价值的意义">12. 这一步对 Agent 价值的意义</h2>
+<p>改造之前，Agent 在线性 SOP 里的工作是"按顺序点名"：知道下一步是 S4，然后请人确认 S4。
+模型的语言能力没有参与任何真正的判断。</p>
+<p>改造之后，在 S4 这个岔路口，模型终于有实事可做：</p>
+<ul>
+<li>输入：最近约 2 秒的读数斜率、颜色比例趋势、当前步骤的期望范围；</li>
+<li>判断：<code>endpoint_clear</code> 还是 <code>endpoint_ambiguous</code>；</li>
+<li>输出：选择 + 理由（写进 <code>agent_steps</code>，可回放、可审计）。</li>
+</ul>
+<p>而图负责另一件事：<strong>判断这个选择是否合法</strong>。模型可以选错，但不能走出图。</p>
+<p>这正好对应 JD 里那句「融合视觉与 Agent 能力，将视觉识别结果转化为可追溯的结构化信息，
+支持实验状态判断」：</p>
+<table>
+<thead>
+<tr>
+<th>JD 要求</th>
+<th>在这个设计里的落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>融合视觉与 Agent</td>
+<td>视觉给出读数/颜色趋势，Agent 在 S4 做语义判断</td>
+</tr>
+<tr>
+<td>转化为结构化信息</td>
+<td>判断结果落成一条带 <code>when</code> 标签的边，而不是一段自由文本</td>
+</tr>
+<tr>
+<td>可追溯</td>
+<td><code>path</code> + <code>visits</code> + <code>agent_steps</code> 三层证据</td>
+</tr>
+<tr>
+<td>支持实验状态判断</td>
+<td><code>current_step</code> 显式存储，分支和回退都有据可查</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>一句话总结：</strong> 以前模型只能念"下一步"，现在它能在岔路口说明"为什么走这条"；
+而图保证它无论怎么选，都走在可审计的轨道上。</p>
+</blockquote>
+<footer>由 <code>scripts/build_docs.py</code> 从 <code>sop-graph.md</code> 生成</footer>
+</main>
+</body>
+</html>
