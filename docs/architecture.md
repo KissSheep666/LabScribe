@@ -159,6 +159,9 @@ LabScribe 做一件事：**把摄像头里的"人在用仪器做实验"自动变
 3. **遮挡 ≠ 0**：手挡住时传 `None`，而不是 `0.0`。这很重要——如果传 0，状态机会认为"读数变成 0 了"，写出一条假记录。传 `None` 表示"这一帧没有可信观测"。
 4. **遮挡判定**：人框覆盖显示区 ≥ 30% 就不读，不做"猜一个"。
 
+> `display_occlusion_ratio = 0.30` 的实际标定实验与曲线见 [`docs/occlusion-calibration.md`](occlusion-calibration.md)。
+> 实测准确率在 30%–40% 之间断崖式下跌，0.30 落在悬崖前，是保守但站得住的选择。
+
 > **类比：实习生被手挡住时会说"没看清"，而不是"我看到 0"。**
 
 ### 3.4 读数稳定器（本项目最巧的一小段代码）
@@ -400,6 +403,10 @@ Planner guidance (deterministic, derived from the SOP):
 | `raise_alert` | 写 | severity 白名单 |
 | `get_recent_events` | 读 | limit 上限 |
 | `get_session_context` | 读 | — |
+
+> **SOP 目前是线性列表**：`validate_step_order` 只放行"第一个未完成步骤"。
+> 把它改成带条件的图（分支/循环/回退），以及随之而来的 `run_state` 与决策分层，
+> 完整设计见 [`docs/sop-graph.md`](sop-graph.md)。这是**提议稿，尚未实现**。
 
 **最重要的门禁：`write_experiment_record` 不允许模型提供帧号和读数。**
 

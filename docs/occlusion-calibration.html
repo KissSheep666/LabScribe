@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1117'/><text x='32' y='44' font-size='28' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2337d0b0'>LS</text></svg>" />
+<title>遮挡阈值标定：display_occlusion_ratio 为什么是 0.30</title>
+<style>
+
+:root { color-scheme: dark; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: #0d1117;
+  color: #c9d5e2;
+  font: 16px/1.78 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.35; color: #eef4fb; }
+h1 { font-size: 29px; margin: 0 0 20px; }
+h2 { font-size: 21px; margin: 38px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #24303d; }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; color: #9fb0c3; }
+p { margin: 10px 0; }
+a { color: #6cb6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid #24303d; margin: 30px 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 3px 0; }
+strong { color: #f2f7fd; }
+
+blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  background: #121b24;
+  border-left: 3px solid #37d0b0;
+  color: #bfd4e4;
+}
+blockquote p { margin: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+th, td { border: 1px solid #24303d; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #161f29; color: #eaf2fa; }
+tr:nth-child(even) td { background: #101720; }
+
+code {
+  font-family: Consolas, "Cascadia Code", Menlo, monospace;
+  font-size: 0.88em;
+  background: #18222d;
+  color: #a9e6d4;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #0a0f15;
+  border: 1px solid #24303d;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.62;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+
+img { max-width: 100%; display: block; margin: 16px auto; border: 1px solid #24303d; border-radius: 4px; }
+
+footer {
+  max-width: 880px;
+  margin: 42px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #24303d;
+  color: #7b8b9d;
+  font-size: 13px;
+}
+
+@media print {
+  body { background: #fff; color: #111; padding: 0; }
+  h1, h2, h3, h4, strong { color: #000; }
+  pre, code, table, blockquote { background: #f6f8fa; color: #111; border-color: #ddd; }
+  a { color: #0b5cad; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #6e7681 }
+.codehilite { background: #0d1117; color: #E6EDF3 }
+.codehilite .c { color: #8B949E; font-style: italic } /* Comment */
+.codehilite .err { color: #F85149 } /* Error */
+.codehilite .esc { color: #E6EDF3 } /* Escape */
+.codehilite .g { color: #E6EDF3 } /* Generic */
+.codehilite .k { color: #FF7B72 } /* Keyword */
+.codehilite .l { color: #A5D6FF } /* Literal */
+.codehilite .n { color: #E6EDF3 } /* Name */
+.codehilite .o { color: #FF7B72; font-weight: bold } /* Operator */
+.codehilite .x { color: #E6EDF3 } /* Other */
+.codehilite .p { color: #E6EDF3 } /* Punctuation */
+.codehilite .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.codehilite .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.codehilite .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FFA198 } /* Generic.Error */
+.codehilite .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.codehilite .go { color: #8B949E } /* Generic.Output */
+.codehilite .gp { color: #8B949E } /* Generic.Prompt */
+.codehilite .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #79C0FF } /* Generic.Subheading */
+.codehilite .gt { color: #FF7B72 } /* Generic.Traceback */
+.codehilite .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.codehilite .kc { color: #79C0FF } /* Keyword.Constant */
+.codehilite .kd { color: #FF7B72 } /* Keyword.Declaration */
+.codehilite .kn { color: #FF7B72 } /* Keyword.Namespace */
+.codehilite .kp { color: #79C0FF } /* Keyword.Pseudo */
+.codehilite .kr { color: #FF7B72 } /* Keyword.Reserved */
+.codehilite .kt { color: #FF7B72 } /* Keyword.Type */
+.codehilite .ld { color: #79C0FF } /* Literal.Date */
+.codehilite .m { color: #A5D6FF } /* Literal.Number */
+.codehilite .s { color: #A5D6FF } /* Literal.String */
+.codehilite .na { color: #E6EDF3 } /* Name.Attribute */
+.codehilite .nb { color: #E6EDF3 } /* Name.Builtin */
+.codehilite .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.codehilite .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #FFA657 } /* Name.Entity */
+.codehilite .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.codehilite .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #FF7B72 } /* Name.Namespace */
+.codehilite .nx { color: #E6EDF3 } /* Name.Other */
+.codehilite .py { color: #79C0FF } /* Name.Property */
+.codehilite .nt { color: #7EE787 } /* Name.Tag */
+.codehilite .nv { color: #79C0FF } /* Name.Variable */
+.codehilite .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.codehilite .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.codehilite .w { color: #6E7681 } /* Text.Whitespace */
+.codehilite .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #A5D6FF } /* Literal.Number.Float */
+.codehilite .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #79C0FF } /* Literal.String.Affix */
+.codehilite .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.codehilite .sc { color: #A5D6FF } /* Literal.String.Char */
+.codehilite .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.codehilite .sd { color: #A5D6FF } /* Literal.String.Doc */
+.codehilite .s2 { color: #A5D6FF } /* Literal.String.Double */
+.codehilite .se { color: #79C0FF } /* Literal.String.Escape */
+.codehilite .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.codehilite .si { color: #A5D6FF } /* Literal.String.Interpol */
+.codehilite .sx { color: #A5D6FF } /* Literal.String.Other */
+.codehilite .sr { color: #79C0FF } /* Literal.String.Regex */
+.codehilite .s1 { color: #A5D6FF } /* Literal.String.Single */
+.codehilite .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.codehilite .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.codehilite .vc { color: #79C0FF } /* Name.Variable.Class */
+.codehilite .vg { color: #79C0FF } /* Name.Variable.Global */
+.codehilite .vi { color: #79C0FF } /* Name.Variable.Instance */
+.codehilite .vm { color: #79C0FF } /* Name.Variable.Magic */
+.codehilite .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.codehilite { background: #0a0f15; }
+.codehilite pre { margin: 0; padding: 0; border: 0; background: none; }
+pre .codehilite, li .codehilite { background: #0a0f15; }
+
+</style>
+</head>
+<body>
+<main>
+<h1 id="遮挡阈值标定display_occlusion_ratio-为什么是-030">遮挡阈值标定：display_occlusion_ratio 为什么是 0.30</h1>
+<blockquote>
+<p><strong>实验对象</strong>：<code>vision.display_occlusion_ratio</code>（默认 <code>0.30</code>）
+<strong>实验脚本</strong>：<code>scripts/calibrate_occlusion.py</code>（本次未修改）
+<strong>原始数据</strong>：<a href="data/occlusion_calibration.json"><code>docs/data/occlusion_calibration.json</code></a>
+<strong>性质</strong>：合成场景 + 离线 <code>TemplateOCR</code> 的标定实验，<strong>不是</strong>真实摄像头评测。它回答的是"曲线在哪一段塌"，不是"生产环境的精确阈值是多少"。</p>
+</blockquote>
+<hr />
+<h2 id="1-一句话结论">1. 一句话结论</h2>
+<p><strong>曲线在 30% 到 40% 之间断崖式下跌；现有阈值 0.30 落在悬崖前，是保守但站得住的选择。</strong></p>
+<p>0%–30% 基本无损，40% 直接掉到 17%，50% 之后几乎失效。0.30 不是"精度最高"的点，而是"最后一个还安全"的点。选它，是因为<strong>读错的代价远高于漏读</strong>。</p>
+<hr />
+<h2 id="2-这个阈值在做什么">2. 这个阈值在做什么</h2>
+<p>每帧检测到人之后，管线计算<strong>人框覆盖显示区 ROI 的比例</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">occluded</span> <span class="o">=</span> <span class="n">closest_actor</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">coverage</span><span class="p">(</span><span class="n">display_roi</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">occlusion_ratio</span>
+</code></pre></div>
+
+<p><code>coverage</code> 的定义就是交集面积除以显示区面积（<code>labscribe/schema.py::BBox.coverage</code>）：</p>
+<div class="codehilite"><pre><span></span><code>coverage = area(actor.bbox ∩ display_roi) / area(display_roi)
+</code></pre></div>
+
+<p>注意这是<strong>矩形覆盖率</strong>，不是像素级遮挡面积：用的是整个人框，不是手，也不区分透明/反光。</p>
+<p>超过阈值的那一帧<strong>不执行 OCR</strong>。管线不会"猜一个值"，而是把 <code>None</code> 喂给稳定器：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">elif</span> <span class="n">occluded</span><span class="p">:</span>
+    <span class="n">stable</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">stabilizer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">ts</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+<p>因此这一帧的读数是空，而不是 <code>0</code>。稳定器会保留上一次稳定值但标记 <code>stable=False</code>，短暂遮挡（小于 <code>max_gap_s=2.0s</code>）不会打断会话。</p>
+<p><strong>为什么"不读"胜过"读错"？</strong> 漏读是一帧没有观测，代价是少一个样本，之后手移开还能补读；读错是一个语法合法、范围也可能合法的数字，会被当成事实写进实验记录，而且事后很难发现。通俗地说：<strong>遮挡到一定程度，OCR 不是"看不见"，而是"自信地读错"</strong>——这才是阈值要防的情况。</p>
+<hr />
+<h2 id="3-实验方法">3. 实验方法</h2>
+<p>实验只做一件事：固定真实读数，逐步加大遮挡，看 OCR 从哪一刻开始不可信。</p>
+<ul>
+<li><strong>场景</strong>：确定性 Demo 场景（<code>make_demo_scenario</code>），10 fps，14 秒共 140 帧，读数依次为 <code>0.0 → 3.5 → 7.2 → 15.2</code>。</li>
+<li><strong>遮挡比例</strong>：<code>0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70</code> 共 8 档。</li>
+<li><strong>采样</strong>：从全场景中跳过合成场景自身置空显示区的帧（<code>ocr_dropouts</code>）和本身已处于遮挡窗口的帧（<code>spec.occluded_at</code>），最多取 100 帧。</li>
+<li><strong>加遮挡</strong>：在显示区 ROI 上叠加一条肤色矩形条，覆盖 ROI 宽度的 <code>ratio</code>，从右边缘向左生长，模拟手从右侧进入画面。</li>
+<li><strong>判分</strong>：对加遮挡后的显示区调用 <code>TemplateOCR.read()</code>；<strong>返回值与真值完全相等</strong>才算正确，并统计最常见的误读。</li>
+<li><strong>复现</strong>：</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="nv">$env:PYTHONIOENCODING</span> <span class="p">=</span> <span class="s2">"utf-8"</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">calibrate_occlusion</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+
+<p>本次 129 个候选帧、步长 1，实际采样 100 帧，时间覆盖 0–11.0 秒。样本构成为 <code>0.0</code> 40 帧、<code>3.5</code> 41 帧、<code>7.2</code> 17 帧、<code>15.2</code> 2 帧（见第 7 节对样本偏斜的说明）。</p>
+<p>一个容易被忽略的细节：<code>TemplateOCR</code> 会先按"高亮度 + 低饱和度"筛数字像素，肤色条本身饱和度较高，通常不会被当成数字。因此这里的失败主要是<strong>数字笔画被遮掉一部分或整位被截断</strong>，而不是"把手读成了数字"。这恰好也是真实遮挡最典型的一类失败。</p>
+<hr />
+<h2 id="4-结果表">4. 结果表</h2>
+<table>
+<thead>
+<tr>
+<th>遮挡比例</th>
+<th>正确 / 帧数</th>
+<th>准确率</th>
+<th>最常见的误读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>100/100</td>
+<td>100.0%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>98/100</td>
+<td>98.0%</td>
+<td><code>15.3 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>40%</td>
+<td>17/100</td>
+<td>17.0%</td>
+<td><code>3.1 (truth 3.5)</code> ×41，<code>0.1 (truth 0.0)</code> ×40</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>15 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>60%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>2 (truth 3.5)</code> ×41，<code>6 (truth 0.0)</code> ×40，<code>2 (truth 7.2)</code> ×17，<code>1 (truth 15.2)</code> ×2</td>
+</tr>
+<tr>
+<td>70%</td>
+<td>0/100</td>
+<td>0.0%</td>
+<td><code>1 (truth 15.2)</code> ×2</td>
+</tr>
+</tbody>
+</table>
+<p>读表前先说明两点：</p>
+<ol>
+<li><strong>"误读"列只统计 OCR 返回了数值、但数值不对的帧。</strong> 直接解析失败（返回空/<code>None</code>）不进入这一列，所以某一行只列出两条误读，不等于另外 98 帧都"读对了"。</li>
+<li>表中的"正确"是<strong>精确相等</strong>，没有容差。生产评测里读数误差 ≤ <code>0.15</code> 即算对；标定场景用严格相等，是为了不把"接近但错误"洗成正确。</li>
+</ol>
+<p>把"返回了数值"和"解析失败"拆开，可以看到失败形态随遮挡比例变化：</p>
+<table>
+<thead>
+<tr>
+<th>遮挡比例</th>
+<th>返回了数值</th>
+<th>解析失败</th>
+<th>其中正确</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%–20%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>100</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>98</td>
+</tr>
+<tr>
+<td>40%</td>
+<td>98/100</td>
+<td>2/100</td>
+<td>17</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>2/100</td>
+<td>98/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>60%</td>
+<td>100/100</td>
+<td>0/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>70%</td>
+<td>2/100</td>
+<td>98/100</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>这张补充表由第 4 节主表逐行汇总得到：正确数 + 已列出的误读数 = 返回数值的帧数。</p>
+<hr />
+<h2 id="5-怎么读这张表">5. 怎么读这张表</h2>
+<blockquote>
+<p><strong>核心结论：0–30% 基本无损，40% 断崖，50% 之后连"读出来"都很难保证。真正危险的不是读不出，而是读出一个看起来很合理的错数。</strong></p>
+</blockquote>
+<h3 id="51-030基本无损但-30-已经不是零错误">5.1 0–30%：基本无损，但 30% 已经不是零错误</h3>
+<p>0%、10%、20% 三档都是 100/100。到 30% 开始出现 <code>15.2 → 15.3</code>，错误率 2%。</p>
+<p>这个 2% 不能简单理解成"还有 98% 的安全余量"。本次采样里真值为 <code>15.2</code> 的帧只有 2 帧，而这两帧<strong>全部</strong>被读成了 <code>15.3</code>——对这一档读数来说，30% 遮挡时是 2/2 全错。聚合准确率把样本偏斜掩盖了，这也是第 6 节坚持保守的一个原因。</p>
+<h3 id="52-40灾难性下跌而且错得很像真的">5.2 40%：灾难性下跌，而且错得"很像真的"</h3>
+<p>准确率从 98% 掉到 17%。更关键的是错误的形式：</p>
+<ul>
+<li><code>3.5</code> 读成 <code>3.1</code>（41 次）</li>
+<li><code>0.0</code> 读成 <code>0.1</code>（40 次）</li>
+</ul>
+<p>这些不是乱码，是 <strong>plausible 的数字</strong>：仍在量程内、小数点仍在、位数仍对。一个这样的值会顺利通过读数范围校验，在连续几帧里保持一致，被稳定器认定为"稳定读数"，然后写进实验记录。它比一个空值难发现得多——空值会留下缺口，错值只会留下一条看起来正常的台账。</p>
+<h3 id="53-5070截断与字形残缺语法上仍然合法">5.3 50%–70%：截断与字形残缺，语法上仍然合法</h3>
+<p>能返回数值的帧，失败形态主要是<strong>截断</strong>或<strong>残缺字形被匹配成别的数字</strong>：</p>
+<ul>
+<li>50%：<code>15.2 → 15</code>（丢掉最后一位）</li>
+<li>70%：<code>15.2 → 1</code>（只剩第一位）</li>
+<li>60%：<code>3.5 → 2</code>、<code>0.0 → 6</code>、<code>7.2 → 2</code>、<code>15.2 → 1</code></li>
+</ul>
+<p>截断是最坏的失败模式，因为 <code>15</code> 和 <code>1</code> 都是<strong>语法完全合法的数字</strong>：解析不会报错，范围校验可能通过，记录会照写。系统没有任何理由怀疑它。</p>
+<p>同时也要看到另一面：50% 和 70% 各有 98/100 帧直接解析失败。<strong>"读不出"本身是安全的失败</strong>，它等价于漏读；危险的是剩下那 2 帧仍然返回了值。60% 则是最糟的一档——100 帧全部返回了数值，全部错误，没有一帧触发"解析失败"这条安全网。</p>
+<h3 id="54-所以宁可保守">5.4 所以，宁可保守</h3>
+<table>
+<thead>
+<tr>
+<th>失败方式</th>
+<th>系统表现</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>漏读</td>
+<td>该帧 <code>reading=None</code>，不写记录</td>
+<td>少一个观测，手移开后补读</td>
+</tr>
+<tr>
+<td>读错</td>
+<td>一个合法但错误的数字，可能被稳定器采信</td>
+<td>污染台账，需要人工复核才能发现</td>
+</tr>
+</tbody>
+</table>
+<p>漏读是<strong>显性、可恢复、便宜</strong>的；读错是<strong>隐性、会传播、昂贵</strong>的。阈值应该往安全侧偏，这就是 0.30 的全部理由。</p>
+<hr />
+<h2 id="6-为什么是-030-而不是-035">6. 为什么是 0.30 而不是 0.35</h2>
+<p>这次只测了 30% 和 40% 两个点，<strong>没有直接测 35%</strong>。但可以确定两件事：</p>
+<ol>
+<li><strong>30% 是最后一个实测安全点。</strong> 30% 这一档已经出现 2% 错误（而且对 <code>15.2</code> 是 2/2 全错），再往上就进入 98% → 17% 的下跌区间。</li>
+<li><strong>0.35 落在未测量的悬崖内部。</strong> 从 30% 到 40% 只有 10 个百分点，准确率却掉了 81 个百分点。在这种斜率下，把阈值推到 0.35 等于在没有数据的位置赌"还没掉下去"，没有任何安全边际。</li>
+</ol>
+<p>把两种错误的代价放在一起看，选择就很直接：</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>漏读风险</th>
+<th>读错风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阈值 0.30（现状）</td>
+<td>略高：30%–40% 的帧会被跳过</td>
+<td>低：已知错误区间被挡在门外</td>
+</tr>
+<tr>
+<td>阈值 0.35</td>
+<td>略低</td>
+<td>未知：可能已进入断崖，且错值是隐性失败</td>
+</tr>
+</tbody>
+</table>
+<p>所以 0.30 不是"调出来的最优值"，而是<strong>在实测曲线支持的范围内的最右端点</strong>。如果将来生产数据证明 35% 仍然安全，再带着测量往上调；现在没有证据，就不动。</p>
+<hr />
+<h2 id="7-实验的局限">7. 实验的局限</h2>
+<p>这是一次<strong>合成数据上的标定</strong>，以下边界必须说清楚：</p>
+<ul>
+<li><strong>遮挡物是合成的。</strong> 实验用的是一条实心、等宽、覆盖整个 ROI 高度的肤色矩形，固定从右边缘进入。真实的手是不规则形状，可能半透明（手套、手指缝隙），还有运动模糊、阴影、屏幕反光。同样的 bbox 覆盖率，真实遮挡对识别的破坏可能更大，也可能更小。</li>
+<li><strong>只测了离线 <code>TemplateOCR</code>，没有测 <code>PaddleOCR</code>。</strong> 生产 OCR 的失败模式不同：它可能读到仪器标签上的文字、可能"脑补"出并不存在的数字、对字体和对比度更敏感。曲线的具体位置不能直接搬到生产。</li>
+<li><strong>显示样式单一。</strong> 只有一种"黑底白字"、一种字体、一种字号、一个分辨率（480×320）和一个固定 <code>display_roi</code>。七段数码管、LCD 反光、不同颜色或不同字距都没有覆盖。</li>
+<li><strong>样本少且偏斜。</strong> 每个比例 100 帧，只来自一个确定性场景；实际采样集中在场景前半段，<code>15.2</code> 只有 2 帧。2% 的错误就是 2 帧，不能据此给出置信区间。</li>
+<li><strong>判分口径严格。</strong> 标定用精确相等，生产评测用 <code>≤ 0.15</code> 容差；两者的"错误"定义不完全一致。</li>
+<li><strong>只测单帧 OCR。</strong> 没有把稳定器、事件层和容差算进去；生产中的错误可能被稳定器过滤，也可能被它放大成稳定的错误读数。</li>
+</ul>
+<p><strong>可以带走的结论</strong>：曲线在 30%–40% 之间出现<strong>陡峭断崖</strong>这一点，大概率是稳健的——它来自"右侧笔画被遮掉后，残缺字形仍会匹配到某个模板"这一通用机制，不依赖某个特定 OCR 实现。但<strong>具体阈值</strong>必须用生产 OCR 和真实遮挡画面重新测量。</p>
+<hr />
+<h2 id="8-怎么在生产里重做这个标定">8. 怎么在生产里重做这个标定</h2>
+<p>目标是得到"真实遮挡比例 → 生产 OCR 准确率"的曲线，而不是继续用合成条替代手。</p>
+<ol>
+<li><strong>采集真实画面。</strong> 固定机位，拍真实仪器显示区；覆盖不同操作者、有无手套、手从不同方向进入、不同速度、不同光照。尽量包含"读数变化时正被遮挡"的片段——这正是生产中最危险的时刻。</li>
+<li><strong>标注真值。</strong> 逐帧记录真实读数（以仪器日志或人工读数为准），并标注该帧显示区是否被遮挡。若条件允许，标出手部区域；至少要有可复核的遮挡比例。</li>
+<li><strong>按真实覆盖率分桶，而不是继续叠加矩形。</strong> 用检测器得到人框，直接计算 <code>coverage(actor.bbox, display_roi)</code>，把真实帧按覆盖率分桶（如每 5% 一桶）。这样测的是生产链路真正使用的那个量。若一定要叠加遮挡物，也应使用从其他帧抠出的真实手部区域，而不是实心矩形。</li>
+<li><strong>换生产 OCR 重跑。</strong> 配置改为 <code>vision.ocr: paddle</code>，其余判分逻辑不变：返回值与真值精确相等才算对，同时记录"解析失败"和"读出来但读错"两类失败。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="nt">vision</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ocr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paddle</span>
+</code></pre></div>
+
+<ol start="5">
+<li><strong>画两条曲线。</strong> 一条是总准确率，另一条是<strong>"读出来但读错"的比例</strong>。后者才是决定阈值的那条线——解析失败是安全失败，不在同一条风险等级上。</li>
+<li><strong>取 knee（拐点）。</strong> 选"读错率仍为 0（或接近 0）的最高覆盖率"，再留一档安全余量。不要选总准确率最高的点，也不要外推到没有数据的区间。</li>
+<li><strong>留出验证。</strong> 按机位/日期/操作者分组留出，避免同一段视频跨集；确认新阈值在留出集上不退化。若已有事件级标注，再用 <code>labscribe eval</code> 检查端到端影响。</li>
+</ol>
+<p>脚本层面不需要重写：<code>scripts/calibrate_occlusion.py</code> 的结构就是"取帧 → 加遮挡 → OCR → 对真值 → 汇总"，把 <code>SyntheticSource</code>/<code>occlude()</code> 换成真实帧来源和真实覆盖率分桶，输出 JSON 的字段可以保持不变。本次实验<strong>没有修改</strong>该脚本，上面的流程是生产环境的改造建议。</p>
+<hr />
+<h2 id="9-相关">9. 相关</h2>
+<ul>
+<li>原理文档 §3.3「显示区裁剪 + OCR 节流 + 遮挡」：<a href="architecture.md"><code>docs/architecture.md</code></a> · <a href="architecture.html#33-显示区裁剪-ocr-节流-遮挡">HTML</a></li>
+<li>同一文档 §9.2 已承认：项目里没有需要训练的模型，阈值是"在 Demo 场景上看着调的"。<code>display_occlusion_ratio</code> 此前正是这样一个<strong>有默认值、没有测量曲线</strong>的参数；本文补上了这一项。</li>
+<li>原始数据：<a href="data/occlusion_calibration.json"><code>docs/data/occlusion_calibration.json</code></a></li>
+<li>生成 HTML 页面：<a href="occlusion-calibration.html"><code>docs/occlusion-calibration.html</code></a>（由 <code>python scripts/build_docs.py</code> 生成）</li>
+</ul>
+<footer>由 <code>scripts/build_docs.py</code> 从 <code>occlusion-calibration.md</code> 生成</footer>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-17T05:17:09+00:00",
+  "generated_at": "2026-11-26T09:16:25+00:00",
   "dataset": {
     "path": "D:\\CodeSpace\\LabScribe\\data\\eval\\annotations.jsonl",
     "name": "labsynthetic-events-v1",
@@ -81,6 +81,11 @@
     "mean_s": 0.408,
     "p95_s": 1.47,
     "by_type": {
+      "reading_change": {
+        "mean_s": 0.921,
+        "p95_s": 1.58,
+        "n": 128
+      },
       "session_end": {
         "mean_s": 0.017,
         "p95_s": 0.08,
@@ -90,11 +95,6 @@
         "mean_s": 0.26,
         "p95_s": 0.39,
         "n": 136
-      },
-      "reading_change": {
-        "mean_s": 0.921,
-        "p95_s": 1.58,
-        "n": 128
       },
       "anomaly": {
         "mean_s": 0.969,
@@ -113,8 +113,8 @@
     "frames": 11809,
     "scenarios": 100,
     "pending_candidates": 0,
-    "mean_frame_processing_ms": 1.259,
-    "eval_wall_clock_s": 173.22
+    "mean_frame_processing_ms": 1.39,
+    "eval_wall_clock_s": 176.96
   },
   "per_scenario": [
     {

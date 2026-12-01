@@ -9,6 +9,8 @@ vision:
   tracker: auto           # auto | bytetrack | iou
   ocr: auto               # auto | paddle | template
   detector_model: yolo11n.pt
+  detector_imgsz: 960        # inference size; boxes are scaled back to the frame
+  detector_device:           # null = auto (CUDA when available); 0 = first GPU
   # Map raw detector class names to pipeline roles (actor | instrument).
   # A custom instrument model is expected in production; person -> actor.
   class_map:
@@ -26,6 +28,32 @@ vision:
   confidence:
     min_detection: 0.45
     min_ocr: 0.50
+  # PaddleOCR (local). Display crops are tiny, so they are upscaled before
+  # recognition; `max_side` caps the long edge because inference cost grows
+  # ~quadratically (a 4K ROI at 2200 px costs ~58 s/frame vs ~4 s at 440 px).
+  ocr_paddle:
+    upscale: 2.0
+    max_side: 960
+    # init: {}               # extra PaddleOCR() kwargs, e.g. ocr_version
+  # ByteTrack. `activation_threshold` defaults to min(0.25, min_detection):
+  # left at supervision's own 0.25 it drops low-scoring instruments entirely.
+  bytetrack:
+    activation_threshold:
+    lost_track_buffer: 30
+    minimum_matching_threshold: 0.8
+  # GLM-OCR (Zhipu glm-ocr, HTTP). Enable with `ocr: glm` and an API key:
+  #   set LABSCRIBE_OCR_API_KEY=...   /  put it in .env
+  # Results are cached per display ROI and reused while the pixels barely
+  # change, so a stable reading costs one HTTP call, not one per frame.
+  ocr_glm:
+    base_url: https://open.bigmodel.cn/api/paas/v4/layout_parsing
+    model: glm-ocr
+    api_key:
+    timeout_s: 60
+    upscale: 4.0             # display crops are tiny; upscaling helps recognition
+    min_interval_s: 0.0      # floor between real requests per ROI
+    skip_change_threshold: 4.0   # % of display pixels that must change to re-read
+    max_cache_age_s: 5.0         # hard bound on how long a cached reading is served
   proximity_margin_px: 70
   display_occlusion_ratio: 0.30
 

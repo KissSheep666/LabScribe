@@ -1,7 +1,17 @@
 # Optional production vision backends. The core pipeline runs without them
 # by using the deterministic `marker` detector / `template` OCR backends.
+#
+#   python -m pip install -r requirements-vision.txt
+#
+# torch: install the CUDA build explicitly first if you want GPU inference
+#   python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 ultralytics>=8.3        # YOLO11
-supervision>=0.21       # ByteTrack
+supervision==0.25.1     # ByteTrack (0.26+ removed the ByteTrack class)
 lap>=0.5                # assignment solver used by ByteTrack
-paddleocr>=2.7          # PaddleOCR
+
+# Alternative OCR backends. GLM-OCR needs no local install -- it is called
+# over HTTP and configured under `vision.ocr_glm`.
+# PaddleOCR (local). Both 2.x and 3.x work through the same backend; 3.x
+# needs `enable_mkldnn=False` on Windows (baked into the adapter).
+paddleocr>=2.7
 paddlepaddle>=2.6

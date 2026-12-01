@@ -10,6 +10,8 @@ data/labscribe.db-*
 data/frames/
 data/runs/
 data/tmp/
+weights/*.pt
+!weights/.gitkeep
 *.jpg
 *.png
 !docs/**/*.png

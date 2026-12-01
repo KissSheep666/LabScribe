@@ -1,0 +1,64 @@
+# Real-footage preset: YOLO11 + ByteTrack + GLM-OCR on a Pexels oven-panel clip.
+#
+# This is the "production backends on a real video" path. It is a *demo*
+# preset, not a calibrated deployment: the display ROI below was measured by
+# hand on one clip, and COCO has no "instrument" class, so `cell phone` is
+# mapped to the instrument role because the panel happens to read like one.
+#
+#   set LABSCRIBE_OCR_API_KEY=...        (or put it in .env)
+#   python -m labscribe run --source video --video data/tmp/oven_4k.mp4 \
+#       --config configs/video-glm.yaml --agent rules
+#
+# Every override below shadows configs/default.yaml.
+
+vision:
+  detector: yolo11          # explicit: fail loudly instead of falling back
+  tracker: bytetrack
+  ocr: glm                  # Zhipu glm-ocr over HTTP
+  detector_model: weights/yolo11n.pt
+  detector_imgsz: 960       # 4K native inference costs ~400 ms/frame
+  detector_device: cpu      # GPU is shared with the desktop; ~70 ms/frame on CPU
+
+  # The panel reads as `cell phone` in COCO; anything unmapped is dropped.
+  # COCO has no "instrument" class, so this is a proxy -- see the report notes.
+  class_map:
+    person: actor
+    cell phone: instrument
+    oven: instrument
+  object_id_map:
+    instrument: instrument-1
+
+  # Relative to the detected instrument box. The COCO box hugs the whole
+  # panel, so this selects just the LED segment display inside it.
+  display_roi: [0.579, 0.132, 0.880, 0.672]
+  # Known limitation: glm-ocr is a document-layout model and misreads
+  # seven-segment LED digits -- it reads the segment gaps as extra digits
+  # (a panel showing 180 came back as 1818/1919/1909 at 0.95 confidence).
+  # PaddleOCR is no better here (180 -> "8880"/"8205").  The runs still
+  # exercise detect -> track -> OCR -> events end to end; a panel deployment
+  # needs a seven-segment or fine-tuned recogniser.
+
+  fps: 30                   # match the source, otherwise playback is slowed
+  max_frames: 180           # 6 s of footage -- enough for a reading change
+  ocr_every_n_frames: 10    # each miss costs one HTTP round trip
+  reading:
+    stable_samples: 3
+    tolerance_abs: 0.5
+    tolerance_rel: 0.02
+    max_gap_s: 3.0
+  confidence:
+    min_detection: 0.15     # COCO scores the panel low; keep the box, let events judge
+    min_ocr: 0.5
+  ocr_glm:
+    upscale: 3.0
+    min_interval_s: 1.0     # hard floor between real API calls per ROI
+    skip_change_threshold: 4.0
+
+events:
+  # COCO scores the panel proxy at 0.15-0.35, so the default 0.55 threshold
+  # would push every frame into the pending queue. Lowered so the demo can
+  # produce events at all -- on a real deployed model this stays at 0.55.
+  min_confidence: 0.15
+  session_start_frames: 3
+  session_end_idle_s: 1.0
+  reading_tolerance: 0.5
